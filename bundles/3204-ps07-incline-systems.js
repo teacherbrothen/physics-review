@@ -474,7 +474,6 @@
     const rotWord = (rotDir === "CCW") ? "counterclockwise (CCW)" : "clockwise (CW)";
     const rotOpp = (rotDir === "CCW") ? "CW" : "CCW";
 
-    // Part (a)
     let calcLines = `<span class="math-line">${K.tex(`F_{\\parallel 1} = m_1 g \\sin\\theta = (${m1Tex}\\text{ kg})\\left(9.81\\frac{\\text{N}}{\\text{kg}}\\right)(\\sin ${thTex}^\\circ) = ${fpar1Mid}\\text{ N}`)}</span>`;
     if (p.mu1 > 0) {
       calcLines += `<span class="math-line math-gap">${K.tex(`F_{N1} = F_{\\perp 1} = m_1 g \\cos\\theta = (${m1Tex}\\text{ kg})\\left(9.81\\frac{\\text{N}}{\\text{kg}}\\right)(\\cos ${thTex}^\\circ) = ${fperp1Mid}\\text{ N} \\implies F_{f1} = \\mu_1 F_{N1} = (${mu1Tex})(${fperp1Mid}\\text{ N}) = ${ff1Mid}\\text{ N}`)}</span>`;
@@ -527,7 +526,6 @@
       <div class="final-box">Acceleration (a) = ${aStr} m/s&sup2; ${rotWord}</div>
     `;
 
-    // Part (b) Tension
     const fnet2Mid = K.fmtMid(p.m2 * p.a);
     let tensHtml = "";
     if (p.setup === "inclineHanging") {
@@ -579,7 +577,6 @@
       <div class="final-box">Tension (F<sub>T</sub>) = ${ftStr} N</div>
     `;
 
-    // Optional Part (c) Kinematics
     if (p.kinTarget !== "none") {
       const kg = p.kinGiven;
       const aKin = K.formatSigFigs(p.a, sf);
@@ -801,7 +798,6 @@
     else if (kinTarget === "findDist") targets.push({ id: "kin", label: "(c) Distance (d)", expected: p.d, unit: "m", hasDirection: false, sigFigs: sf });
     else if (kinTarget === "findTime") targets.push({ id: "kin", label: "(c) Time (t)", expected: p.t, unit: "s", hasDirection: false, sigFigs: sf });
 
-    // Build hints
     const rotDir = getMotionRotDir(p);
     let hint1 = "", hint2 = "";
     if (setup === "inclineHanging") {
@@ -877,9 +873,6 @@
     };
   }
 
-  // =========================================================================
-  // TOPIC GENERATORS
-  // =========================================================================
   function genInclineHangingFrictionless(opts) {
     if (opts && opts.subtypeKey) {
       const [s, m, f, kt, kg] = opts.subtypeKey.split(":");
@@ -931,7 +924,7 @@
     return createProblem(setup, motionDir, fric, kt, kg);
   }
 
- window.PHYSICS_BUNDLES.push({
+  window.PHYSICS_BUNDLES.push({
     id: "3204-ps07-incline-systems",
     setCode: "ps07",
     course: "Physics 3204",
@@ -945,3 +938,4 @@
       { id: "pulley-kinematics", label: "System + Kinematics Extensions", targetCount: 2, generate: genPulleyKinematics }
     ]
   });
+})();
