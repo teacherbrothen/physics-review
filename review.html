@@ -1283,16 +1283,7 @@ appState.mcSelectedLetter = null;
         });
         ansPanel.innerHTML = inputsHtml;
       }
-        inputsHtml += `
-          <div class="target-row">
-            <label for="ans_${tgt.id}">${tgt.label}:</label>
-            <input type="text" inputmode="decimal" class="ans-input" id="ans_${tgt.id}" placeholder="value" onkeydown="if(event.key==='Enter') checkStudentAnswer()">
-            <span class="unit-lbl">${tgt.unit}</span>
-            ${dirHtml}
-          </div>
-        `;
-      });
-      ansPanel.innerHTML = inputsHtml;
+     
 
       const fb = document.getElementById("feedback-box");
       fb.className = "feedback-box";
