@@ -776,12 +776,12 @@
   }
 
   window.PHYSICS_BUNDLES.push({
-    id: "2204-ps06-collisions",
-    setCode: "ps06",
+    id: "2204-ps07-collisions",
+    setCode: "ps07",
     course: "Physics 2204",
     courseCode: "2204",
     unit: "Unit 2: Dynamics",
-    practiceSet: "PS 06: Conservation of Momentum",
+    practiceSet: "PS 07: Conservation of Momentum",
     topics: [
       { id: "explosions", label: "Explosions & Recoil", targetCount: 2, generate: generateExplosion },
       { id: "stick-rest", label: "Stick Together (One at Rest)", targetCount: 2, generate: generateStickRest },
