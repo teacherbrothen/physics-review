@@ -552,7 +552,8 @@
       padding-top: 14px;
       border-top: 1.5px dashed #94a3b8;
     }
-.gather-table {
+
+    .gather-table {
       width: 100%;
       border-collapse: collapse;
       font-size: 12.5px;
@@ -595,7 +596,6 @@
       font-size: 13px;
       font-weight: 600;
     }
-  
   </style>
 </head>
 <body>
@@ -605,17 +605,11 @@
     <div class="header-card">
       <div class="header-top">
         <div class="brand-row">
-          <span class="app-title">Physics Practice Review</span>
-          <span id="course-display"></span>
-        </div>
-
-        <div class="brand-row">
           <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Courses</a>
           <span class="app-title">Physics Practice Review</span>
           <span id="course-display"></span>
         </div>
 
-        
         <div class="stats-bar">
           <span class="stat-pill" id="score-pill">Score: 0 / 0</span>
           <span class="stat-pill" id="streak-pill">Streak: 0</span>
@@ -731,14 +725,14 @@
         const superMap = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
         s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => superMap[c] || c);
         s = s.replace(/,/g, "");
-        s = s.replace(/(\d)\s+(\d{3})\b/g, "$1$2"); // handle "11 000"
+        s = s.replace(/(\d)\s+(\d{3})\b/g, "$1$2");
         s = s.replace(/\s*[×xX*]\s*10\^?([+-]?\d+)/, "e$1");
         return parseFloat(s);
       }
     };
   </script>
 
-<!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+  <!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
   <script src="bundles/2204-ps06-momentum.js"></script>
   <script src="bundles/2204-ps06-collisions.js"></script>
   <script src="bundles/3204-ps07-incline-systems.js"></script>
@@ -751,14 +745,14 @@
       courseCode: "2204",
       courseLocked: false,
       activeBundleIds: new Set(),
-      selectedTopicKey: "ALL", // "ALL" or "bundleId::topicId"
+      selectedTopicKey: "ALL",
       currentProb: null,
-      currentMeta: null, // { bundle, topic }
+      currentMeta: null,
       hintIndex: 0,
       solvedCurrent: false,
       attemptedCurrent: false,
       score: { correct: 0, total: 0, streak: 0 },
-      topicCounts: {} // "bundleId::topicId": count
+      topicCounts: {}
     };
 
     function loadProgress() {
@@ -796,7 +790,7 @@
       const urlSets = params.get("sets");
 
       const availableCourses = [...new Set(window.PHYSICS_BUNDLES.map(b => b.courseCode))];
-      if (urlCourse && availableCourses.includes(urlCourse)) {
+      if (urlCourse) {
         appState.courseCode = urlCourse;
         appState.courseLocked = true;
       } else if (availableCourses.length > 0) {
@@ -875,7 +869,7 @@
       if (appState.activeBundleIds.has(bundleId)) {
         if (appState.activeBundleIds.size <= 1) {
           renderSetsRow();
-          return; // Keep at least one practice set active
+          return;
         }
         appState.activeBundleIds.delete(bundleId);
       } else {
@@ -949,6 +943,7 @@
       activeBundles.forEach(b => {
         b.topics.forEach(t => pool.push({ bundle: b, topic: t }));
       });
+      if (pool.length === 0) return null;
       return pool[Math.floor(Math.random() * pool.length)];
     }
 
@@ -960,7 +955,6 @@
       appState.solvedCurrent = false;
       appState.attemptedCurrent = false;
 
-      // Update UI
       const isMixed = (appState.selectedTopicKey === "ALL");
       document.getElementById("q-mode-tag").textContent = isMixed
         ? `Mixed Review • ${bundle.practiceSet}`
@@ -981,10 +975,9 @@
         diagBox.innerHTML = "";
       }
 
-      // Render answer input fields
       const ansPanel = document.getElementById("answer-panel");
       let inputsHtml = "";
-      prob.targets.forEach((tgt, idx) => {
+      prob.targets.forEach(tgt => {
         let dirHtml = "";
         if (tgt.hasDirection) {
           const opts = tgt.dirOptions.map(d => `<option value="${d}">${d}</option>`).join("");
@@ -1006,7 +999,6 @@
       });
       ansPanel.innerHTML = inputsHtml;
 
-      // Reset feedback, hints, solution, buttons
       const fb = document.getElementById("feedback-box");
       fb.className = "feedback-box";
       fb.innerHTML = "";
@@ -1027,7 +1019,13 @@
 
     function nextQuestion() {
       const picked = pickBundleAndTopic(false);
-      if (!picked) return;
+      if (!picked) {
+        document.getElementById("q-prompt").innerHTML =
+          `No practice bundles loaded for <strong>Physics ${appState.courseCode}</strong>. Check that the bundle file in <code>bundles/</code> matches its <code>&lt;script src="..."&gt;</code> tag in <code>review.html</code>.`;
+        document.getElementById("answer-panel").innerHTML = "";
+        document.getElementById("q-diagram-box").style.display = "none";
+        return;
+      }
       loadGeneratedProblem(picked.bundle, picked.topic, null);
     }
 
@@ -1107,7 +1105,6 @@
         return;
       }
 
-      // Evaluate each target
       let allCorrect = true;
       let magRightWrongDir = false;
       let negativeWithDir = false;
@@ -1127,7 +1124,6 @@
         const dirOk = !tgt.hasDirection || (inp.dir === tgt.expectedDir);
 
         if (!tgt.hasDirection) {
-          // Scalar target: signed value must match if expected could be signed
           const signedOk = (Math.abs(inp.val - tgt.expected) <= tol) || (Math.abs(inp.val - Number(tgt.expected.toPrecision(tgt.sigFigs || 3))) <= tol);
           if (!signedOk) allCorrect = false;
         } else {
@@ -1158,7 +1154,6 @@
         fb.innerHTML = `✓ <strong>Correct!</strong> Great work. Click <strong>Next Question</strong> to continue, or <strong>More Like This</strong> to practice another one.`;
         document.getElementById("btn-skip").textContent = "➡️ Next Question";
 
-        // Auto-show solution key on success so students can confirm their steps
         document.getElementById("solution-content").innerHTML = prob.solutionHtml;
         document.getElementById("solution-card").classList.add("visible");
         document.getElementById("btn-sol").textContent = "🙈 Hide Solution";
@@ -1167,7 +1162,6 @@
         saveProgress();
         renderStats();
 
-        // Diagnostic priority: custom physics trap -> magnitude right / direction wrong -> generic hint prompt
         const customDiag = prob.diagnose ? prob.diagnose(userInputs) : null;
         fb.className = "feedback-box err";
         if (customDiag) {
