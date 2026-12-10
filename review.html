@@ -1,0 +1,1135 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Physics Practice &amp; Test Review</title>
+
+  <!-- KaTeX for physics typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, button, select, input {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+    }
+
+    body {
+      background-color: #f1f5f9;
+      padding: 20px 16px 40px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .app-shell {
+      width: 100%;
+      max-width: 960px;
+    }
+
+    /* Header Bar */
+    .header-card {
+      background: #fff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 14px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .header-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .app-title {
+      font-size: 18px;
+      font-weight: 800;
+      letter-spacing: -0.2px;
+    }
+
+    .course-badge {
+      background: #0f172a;
+      color: #fff;
+      font-size: 12px;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    select.course-select {
+      padding: 5px 10px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid #0284c7;
+      border-radius: 6px;
+      background: #f8fafc;
+      color: #0369a1;
+      cursor: pointer;
+    }
+
+    .stats-bar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .stat-pill {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 999px;
+      padding: 4px 11px;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 4px 9px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #475569;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: #f1f5f9;
+      color: #0f172a;
+    }
+
+    /* Practice Set & Topic Bars */
+    .filter-section {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 9px;
+    }
+
+    .filter-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .filter-label {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #64748b;
+      margin-right: 4px;
+    }
+
+    .set-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      background: #f8fafc;
+      cursor: pointer;
+      user-select: none;
+    }
+    .set-pill.active {
+      border-color: #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+    }
+
+    .topic-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 999px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .topic-chip:hover {
+      border-color: #64748b;
+    }
+    .topic-chip.selected {
+      border-color: #0f172a;
+      background: #0f172a;
+      color: #fff;
+    }
+    .topic-chip.mastered {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      color: #15803d;
+    }
+    .topic-chip.mastered.selected {
+      background: #15803d;
+      color: #fff;
+      border-color: #15803d;
+    }
+
+    .chip-count {
+      font-size: 11px;
+      font-weight: 700;
+      opacity: 0.85;
+    }
+
+    /* Main Question Card */
+    .question-card {
+      background: #fff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+    }
+
+    .q-meta-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+
+    .q-mode-tag {
+      font-size: 11.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: #475569;
+      background: #f1f5f9;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .sigfig-tag {
+      font-size: 12px;
+      font-weight: 700;
+      color: #0369a1;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      padding: 3px 9px;
+      border-radius: 4px;
+    }
+
+    .q-body-grid {
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 20px;
+      align-items: center;
+    }
+
+    .q-body-grid.no-diagram {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 760px) {
+      .q-body-grid, .diagram-summary-row {
+        grid-template-columns: 1fr !important;
+      }
+    }
+
+    .q-prompt {
+      font-size: 16px;
+      line-height: 1.6;
+      margin-bottom: 16px;
+    }
+
+    .q-diagram-box {
+      border: 1px solid #e2e8f0;
+      border-radius: 6px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    /* Answer Inputs */
+    .answer-panel {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .target-row {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .target-row label {
+      font-size: 13.5px;
+      font-weight: 700;
+      min-width: 130px;
+    }
+
+    .ans-input {
+      width: 125px;
+      padding: 7px 10px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1.5px solid #64748b;
+      border-radius: 5px;
+      background: #fff;
+    }
+    .ans-input:focus {
+      outline: none;
+      border-color: #0284c7;
+    }
+
+    .unit-lbl {
+      font-size: 13.5px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .dir-select {
+      padding: 7px 9px;
+      font-size: 13px;
+      font-weight: 700;
+      border: 1.5px solid #64748b;
+      border-radius: 5px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    /* Action Buttons */
+    .action-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 14px;
+    }
+
+    .btn {
+      padding: 8px 14px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+      transition: all 0.15s;
+    }
+    .btn:hover:not(:disabled) {
+      background: #0f172a;
+      color: #fff;
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn-primary {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+
+    .btn-hint {
+      background: #fffbeb;
+      border-color: #d97706;
+      color: #b45309;
+    }
+    .btn-hint:hover:not(:disabled) {
+      background: #d97706;
+      color: #fff;
+    }
+
+    .btn-sol {
+      background: #eef2ff;
+      border-color: #4338ca;
+      color: #3730a3;
+    }
+    .btn-sol:hover:not(:disabled) {
+      background: #3730a3;
+      color: #fff;
+    }
+
+    /* Feedback Banner */
+    .feedback-box {
+      margin-top: 14px;
+      padding: 11px 14px;
+      border-radius: 6px;
+      font-size: 13.5px;
+      font-weight: 600;
+      line-height: 1.5;
+      display: none;
+    }
+    .feedback-box.ok {
+      display: block;
+      background: #f0fdf4;
+      border: 1.5px solid #16a34a;
+      color: #166534;
+    }
+    .feedback-box.warn {
+      display: block;
+      background: #fffbeb;
+      border: 1.5px solid #d97706;
+      color: #92400e;
+    }
+    .feedback-box.err {
+      display: block;
+      background: #fef2f2;
+      border: 1.5px solid #dc2626;
+      color: #991b1b;
+    }
+
+    /* Hints Area */
+    .hints-wrap {
+      margin-top: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .hint-card {
+      background: #fffbeb;
+      border-left: 4px solid #f59e0b;
+      padding: 10px 14px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      line-height: 1.55;
+    }
+
+    /* Solution Reveal Card */
+    .solution-card {
+      background: #fff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 20px 22px;
+      box-shadow: 0 3px 10px rgba(0,0,0,0.05);
+      display: none;
+    }
+    .solution-card.visible {
+      display: block;
+    }
+
+    .sol-banner {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.7px;
+      color: #3730a3;
+      margin-bottom: 12px;
+    }
+
+    /* Shared Solution Inner Styles (available to all bundles) */
+    .diagram-summary-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 16px;
+      margin-bottom: 16px;
+    }
+
+    .panel {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 12px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .panel-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      color: #475569;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 13px;
+      line-height: 1.7;
+    }
+    .data-table td:first-child {
+      font-weight: 600;
+      width: 54%;
+      color: #475569;
+    }
+
+    .sign-conv-box {
+      margin-top: auto;
+      padding: 7px 10px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #0f172a;
+    }
+
+    .part-heading {
+      font-size: 13px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #0f172a;
+      margin-bottom: 10px;
+    }
+    .part-heading .katex {
+      text-transform: none;
+    }
+
+    .step-box {
+      margin-bottom: 12px;
+      font-size: 13.5px;
+      line-height: 1.5;
+    }
+
+    .math-callout {
+      padding: 8px 14px;
+      margin: 6px 0 8px 0;
+      background: #fafafa;
+      border-left: 3px solid #0f172a;
+      font-size: 13.5px;
+    }
+
+    .math-line {
+      display: block;
+      margin-bottom: 4px;
+    }
+
+    .math-gap {
+      margin-top: 8px;
+      display: block;
+    }
+
+    .final-box {
+      margin-top: 10px;
+      padding: 10px 14px;
+      border: 1.5px solid #0f172a;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      text-align: center;
+    }
+
+    .extension-divider {
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1.5px dashed #94a3b8;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="app-shell">
+    <!-- Top Navigation & Topic Mastery -->
+    <div class="header-card">
+      <div class="header-top">
+        <div class="brand-row">
+          <span class="app-title">Physics Practice Review</span>
+          <span id="course-display"></span>
+        </div>
+
+        <div class="stats-bar">
+          <span class="stat-pill" id="score-pill">Score: 0 / 0</span>
+          <span class="stat-pill" id="streak-pill">Streak: 0</span>
+          <button class="btn-ghost" onclick="resetProgress()">Reset Progress</button>
+        </div>
+      </div>
+
+      <div class="filter-section">
+        <div class="filter-row" id="sets-row">
+          <span class="filter-label">Practice Sets:</span>
+        </div>
+        <div class="filter-row" id="topics-row">
+          <span class="filter-label">Focus:</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Active Question Card -->
+    <div class="question-card" id="question-card">
+      <div class="q-meta-row">
+        <span class="q-mode-tag" id="q-mode-tag">Mixed Review</span>
+        <span class="sigfig-tag" id="q-sigfig-tag">Round to 3 sig figs</span>
+      </div>
+
+      <div class="q-body-grid" id="q-body-grid">
+        <div>
+          <div class="q-prompt" id="q-prompt">Loading question...</div>
+          <div class="answer-panel" id="answer-panel"></div>
+
+          <div class="action-row">
+            <button class="btn btn-primary" id="btn-check" onclick="checkStudentAnswer()">✓ Check Answer</button>
+            <button class="btn btn-hint" id="btn-hint" onclick="revealNextHint()">💡 Hint 1</button>
+            <button class="btn" id="btn-skip" onclick="nextQuestion()">⏭️ Skip</button>
+            <button class="btn" id="btn-more" onclick="moreLikeThis()">🔁 More Like This</button>
+            <button class="btn btn-sol" id="btn-sol" onclick="toggleSolution()">👁️ Show Solution</button>
+          </div>
+
+          <div class="feedback-box" id="feedback-box"></div>
+          <div class="hints-wrap" id="hints-wrap"></div>
+        </div>
+
+        <div class="q-diagram-box" id="q-diagram-box"></div>
+      </div>
+    </div>
+
+    <!-- Worked Solution Card (Hidden Until Requested) -->
+    <div class="solution-card" id="solution-card">
+      <div class="sol-banner">Worked Solution Key</div>
+      <div id="solution-content"></div>
+    </div>
+  </div>
+
+  <!-- Shared Physics Registry & Utilities (loaded before bundles) -->
+  <script>
+    window.PHYSICS_BUNDLES = [];
+
+    window.PhysicsKit = {
+      tex(mathStr) {
+        return katex.renderToString(mathStr, { throwOnError: false });
+      },
+      formatSigFigs(val, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const prec = Number(val).toPrecision(sigFigs);
+        if (prec.includes("e")) {
+          const parts = prec.split("e");
+          const mantissa = parts[0];
+          const exponent = parseInt(parts[1], 10);
+          const superDigits = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+          const expStr = String(exponent).split("").map(c => superDigits[c] || c).join("");
+          return `${mantissa} × 10${expStr}`;
+        }
+        return prec;
+      },
+      texSigFigs(val, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const prec = Number(val).toPrecision(sigFigs);
+        if (prec.includes("e")) {
+          const parts = prec.split("e");
+          return `${parts[0]} \\times 10^{${parseInt(parts[1], 10)}}`;
+        }
+        return prec;
+      },
+      fmtMid(val) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const abs = Math.abs(val);
+        if (abs >= 1000) return val.toFixed(1);
+        if (abs >= 100) return val.toFixed(2);
+        if (abs >= 10) return val.toFixed(3);
+        return val.toFixed(4);
+      },
+      randBetween(min, max) {
+        return min + Math.random() * (max - min);
+      },
+      pickRand(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      },
+      getDirWords(dirPair) {
+        if (dirPair === "EW") return { pos: "[E]", neg: "[W]" };
+        if (dirPair === "NS") return { pos: "[N]", neg: "[S]" };
+        return { pos: "[Right]", neg: "[Left]" };
+      },
+      dirTag(val, dirPair) {
+        const w = this.getDirWords(dirPair);
+        return (val >= 0) ? w.pos : w.neg;
+      },
+      formatSignedVec(val, unit, dirPair, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return `0 ${unit}`;
+        return `${this.formatSigFigs(Math.abs(val), sigFigs)} ${unit} ${this.dirTag(val, dirPair)}`;
+      },
+      parseStudentNum(str) {
+        if (!str) return NaN;
+        let s = String(str).trim();
+        const superMap = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => superMap[c] || c);
+        s = s.replace(/,/g, "");
+        s = s.replace(/(\d)\s+(\d{3})\b/g, "$1$2"); // handle "11 000"
+        s = s.replace(/\s*[×xX*]\s*10\^?([+-]?\d+)/, "e$1");
+        return parseFloat(s);
+      }
+    };
+  </script>
+
+  <!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+  <script src="bundles/2204-ps06-momentum.js"></script>
+
+  <!-- Main Review App Controller -->
+  <script>
+    const STORAGE_KEY = "physics_review_progress_v1";
+
+    let appState = {
+      courseCode: "2204",
+      courseLocked: false,
+      activeBundleIds: new Set(),
+      selectedTopicKey: "ALL", // "ALL" or "bundleId::topicId"
+      currentProb: null,
+      currentMeta: null, // { bundle, topic }
+      hintIndex: 0,
+      solvedCurrent: false,
+      attemptedCurrent: false,
+      score: { correct: 0, total: 0, streak: 0 },
+      topicCounts: {} // "bundleId::topicId": count
+    };
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const saved = JSON.parse(raw);
+          if (saved.score) appState.score = saved.score;
+          if (saved.topicCounts) appState.topicCounts = saved.topicCounts;
+        }
+      } catch (e) {}
+    }
+
+    function saveProgress() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify({
+          score: appState.score,
+          topicCounts: appState.topicCounts
+        }));
+      } catch (e) {}
+    }
+
+    function resetProgress() {
+      appState.score = { correct: 0, total: 0, streak: 0 };
+      appState.topicCounts = {};
+      saveProgress();
+      renderStats();
+      renderTopicsRow();
+    }
+
+    function initApp() {
+      loadProgress();
+      const params = new URLSearchParams(window.location.search);
+      const urlCourse = params.get("course");
+      const urlSets = params.get("sets");
+
+      const availableCourses = [...new Set(window.PHYSICS_BUNDLES.map(b => b.courseCode))];
+      if (urlCourse && availableCourses.includes(urlCourse)) {
+        appState.courseCode = urlCourse;
+        appState.courseLocked = true;
+      } else if (availableCourses.length > 0) {
+        appState.courseCode = availableCourses[0];
+      }
+
+      renderCourseHeader(availableCourses);
+      selectDefaultBundles(urlSets);
+      renderSetsRow();
+      renderTopicsRow();
+      renderStats();
+      nextQuestion();
+    }
+
+    function renderCourseHeader(availableCourses) {
+      const container = document.getElementById("course-display");
+      if (appState.courseLocked || availableCourses.length <= 1) {
+        const b = window.PHYSICS_BUNDLES.find(x => x.courseCode === appState.courseCode);
+        const label = b ? b.course : `Physics ${appState.courseCode}`;
+        container.innerHTML = `<span class="course-badge">${label}</span>`;
+      } else {
+        let opts = availableCourses.map(c => {
+          const b = window.PHYSICS_BUNDLES.find(x => x.courseCode === c);
+          return `<option value="${c}" ${c === appState.courseCode ? "selected" : ""}>${b ? b.course : "Physics " + c}</option>`;
+        }).join("");
+        container.innerHTML = `<select class="course-select" onchange="onCourseChange(this.value)">${opts}</select>`;
+      }
+    }
+
+    function onCourseChange(newCode) {
+      appState.courseCode = newCode;
+      appState.selectedTopicKey = "ALL";
+      selectDefaultBundles(null);
+      renderSetsRow();
+      renderTopicsRow();
+      nextQuestion();
+    }
+
+    function getCourseBundles() {
+      return window.PHYSICS_BUNDLES.filter(b => b.courseCode === appState.courseCode);
+    }
+
+    function selectDefaultBundles(urlSets) {
+      const bundles = getCourseBundles();
+      appState.activeBundleIds.clear();
+      if (urlSets) {
+        const wanted = urlSets.split(",").map(s => s.trim().toLowerCase());
+        bundles.forEach(b => {
+          if (wanted.includes(b.id.toLowerCase()) || (b.setCode && wanted.includes(b.setCode.toLowerCase()))) {
+            appState.activeBundleIds.add(b.id);
+          }
+        });
+      }
+      if (appState.activeBundleIds.size === 0) {
+        bundles.forEach(b => appState.activeBundleIds.add(b.id));
+      }
+    }
+
+    function renderSetsRow() {
+      const row = document.getElementById("sets-row");
+      const bundles = getCourseBundles();
+      let html = `<span class="filter-label">Practice Sets:</span>`;
+      bundles.forEach(b => {
+        const active = appState.activeBundleIds.has(b.id);
+        html += `
+          <label class="set-pill ${active ? "active" : ""}">
+            <input type="checkbox" ${active ? "checked" : ""} onchange="toggleBundle('${b.id}')" style="accent-color:#0284c7;">
+            ${b.practiceSet}
+          </label>
+        `;
+      });
+      row.innerHTML = html;
+    }
+
+    function toggleBundle(bundleId) {
+      if (appState.activeBundleIds.has(bundleId)) {
+        if (appState.activeBundleIds.size <= 1) {
+          renderSetsRow();
+          return; // Keep at least one practice set active
+        }
+        appState.activeBundleIds.delete(bundleId);
+      } else {
+        appState.activeBundleIds.add(bundleId);
+      }
+
+      if (appState.selectedTopicKey !== "ALL") {
+        const [bId] = appState.selectedTopicKey.split("::");
+        if (!appState.activeBundleIds.has(bId)) {
+          appState.selectedTopicKey = "ALL";
+        }
+      }
+      renderSetsRow();
+      renderTopicsRow();
+      nextQuestion();
+    }
+
+    function renderTopicsRow() {
+      const row = document.getElementById("topics-row");
+      const activeBundles = getCourseBundles().filter(b => appState.activeBundleIds.has(b.id));
+
+      let html = `<span class="filter-label">Focus:</span>`;
+      html += `
+        <button class="topic-chip ${appState.selectedTopicKey === "ALL" ? "selected" : ""}" onclick="selectTopic('ALL')">
+          🎲 Mixed Review
+        </button>
+      `;
+
+      activeBundles.forEach(b => {
+        b.topics.forEach(t => {
+          const key = `${b.id}::${t.id}`;
+          const count = appState.topicCounts[key] || 0;
+          const goal = t.targetCount || 2;
+          const mastered = count >= goal;
+          const selected = (appState.selectedTopicKey === key);
+          html += `
+            <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+              ${mastered ? "✓ " : ""}${t.label}
+              <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
+            </button>
+          `;
+        });
+      });
+
+      row.innerHTML = html;
+    }
+
+    function selectTopic(key) {
+      appState.selectedTopicKey = key;
+      renderTopicsRow();
+      nextQuestion();
+    }
+
+    function renderStats() {
+      document.getElementById("score-pill").textContent = `Score: ${appState.score.correct} / ${appState.score.total}`;
+      document.getElementById("streak-pill").textContent = `Streak: ${appState.score.streak}`;
+    }
+
+    function pickBundleAndTopic(forceSameTopic = false) {
+      if (forceSameTopic && appState.currentMeta) {
+        return appState.currentMeta;
+      }
+      const activeBundles = getCourseBundles().filter(b => appState.activeBundleIds.has(b.id));
+      if (appState.selectedTopicKey !== "ALL") {
+        const [bId, tId] = appState.selectedTopicKey.split("::");
+        const b = activeBundles.find(x => x.id === bId);
+        const t = b ? b.topics.find(x => x.id === tId) : null;
+        if (b && t) return { bundle: b, topic: t };
+      }
+      const pool = [];
+      activeBundles.forEach(b => {
+        b.topics.forEach(t => pool.push({ bundle: b, topic: t }));
+      });
+      return pool[Math.floor(Math.random() * pool.length)];
+    }
+
+    function loadGeneratedProblem(bundle, topic, subtypeKey = null) {
+      const prob = topic.generate({ subtypeKey });
+      appState.currentMeta = { bundle, topic };
+      appState.currentProb = prob;
+      appState.hintIndex = 0;
+      appState.solvedCurrent = false;
+      appState.attemptedCurrent = false;
+
+      // Update UI
+      const isMixed = (appState.selectedTopicKey === "ALL");
+      document.getElementById("q-mode-tag").textContent = isMixed
+        ? `Mixed Review • ${bundle.practiceSet}`
+        : `${topic.label}`;
+      document.getElementById("q-sigfig-tag").textContent = `Round to ${prob.sigFigs || 3} sig figs`;
+
+      document.getElementById("q-prompt").innerHTML = prob.prompt;
+
+      const bodyGrid = document.getElementById("q-body-grid");
+      const diagBox = document.getElementById("q-diagram-box");
+      if (prob.svgQuestion) {
+        bodyGrid.classList.remove("no-diagram");
+        diagBox.style.display = "flex";
+        diagBox.innerHTML = prob.svgQuestion;
+      } else {
+        bodyGrid.classList.add("no-diagram");
+        diagBox.style.display = "none";
+        diagBox.innerHTML = "";
+      }
+
+      // Render answer input fields
+      const ansPanel = document.getElementById("answer-panel");
+      let inputsHtml = "";
+      prob.targets.forEach((tgt, idx) => {
+        let dirHtml = "";
+        if (tgt.hasDirection) {
+          const opts = tgt.dirOptions.map(d => `<option value="${d}">${d}</option>`).join("");
+          dirHtml = `
+            <select class="dir-select" id="dir_${tgt.id}">
+              <option value="">-- direction --</option>
+              ${opts}
+            </select>
+          `;
+        }
+        inputsHtml += `
+          <div class="target-row">
+            <label for="ans_${tgt.id}">${tgt.label}:</label>
+            <input type="text" inputmode="decimal" class="ans-input" id="ans_${tgt.id}" placeholder="value" onkeydown="if(event.key==='Enter') checkStudentAnswer()">
+            <span class="unit-lbl">${tgt.unit}</span>
+            ${dirHtml}
+          </div>
+        `;
+      });
+      ansPanel.innerHTML = inputsHtml;
+
+      // Reset feedback, hints, solution, buttons
+      const fb = document.getElementById("feedback-box");
+      fb.className = "feedback-box";
+      fb.innerHTML = "";
+
+      document.getElementById("hints-wrap").innerHTML = "";
+      const btnHint = document.getElementById("btn-hint");
+      btnHint.disabled = !prob.hints || prob.hints.length === 0;
+      btnHint.textContent = "💡 Hint 1";
+
+      document.getElementById("btn-skip").textContent = "⏭️ Skip";
+      document.getElementById("solution-card").classList.remove("visible");
+      document.getElementById("solution-content").innerHTML = "";
+      document.getElementById("btn-sol").textContent = "👁️ Show Solution";
+
+      const firstInput = ansPanel.querySelector("input");
+      if (firstInput) firstInput.focus();
+    }
+
+    function nextQuestion() {
+      const picked = pickBundleAndTopic(false);
+      if (!picked) return;
+      loadGeneratedProblem(picked.bundle, picked.topic, null);
+    }
+
+    function moreLikeThis() {
+      if (!appState.currentMeta || !appState.currentProb) {
+        nextQuestion();
+        return;
+      }
+      loadGeneratedProblem(
+        appState.currentMeta.bundle,
+        appState.currentMeta.topic,
+        appState.currentProb.subtypeKey || null
+      );
+    }
+
+    function revealNextHint() {
+      const prob = appState.currentProb;
+      if (!prob || !prob.hints || appState.hintIndex >= prob.hints.length) return;
+
+      const wrap = document.getElementById("hints-wrap");
+      const card = document.createElement("div");
+      card.className = "hint-card";
+      card.innerHTML = `<strong>Hint ${appState.hintIndex + 1}:</strong> ${prob.hints[appState.hintIndex]}`;
+      wrap.appendChild(card);
+
+      appState.hintIndex++;
+      const btnHint = document.getElementById("btn-hint");
+      if (appState.hintIndex >= prob.hints.length) {
+        btnHint.disabled = true;
+        btnHint.textContent = "💡 All Hints Shown";
+      } else {
+        btnHint.textContent = `💡 Hint ${appState.hintIndex + 1}`;
+      }
+    }
+
+    function toggleSolution() {
+      const card = document.getElementById("solution-card");
+      const btn = document.getElementById("btn-sol");
+      if (card.classList.contains("visible")) {
+        card.classList.remove("visible");
+        btn.textContent = "👁️ Show Solution";
+      } else {
+        document.getElementById("solution-content").innerHTML = appState.currentProb.solutionHtml;
+        card.classList.add("visible");
+        btn.textContent = "🙈 Hide Solution";
+      }
+    }
+
+    function checkStudentAnswer() {
+      const prob = appState.currentProb;
+      if (!prob) return;
+
+      const fb = document.getElementById("feedback-box");
+      const userInputs = {};
+      let missingField = false;
+
+      for (const tgt of prob.targets) {
+        const valStr = document.getElementById(`ans_${tgt.id}`).value;
+        const val = PhysicsKit.parseStudentNum(valStr);
+        const dirEl = document.getElementById(`dir_${tgt.id}`);
+        const dir = dirEl ? dirEl.value : "";
+
+        if (isNaN(val)) {
+          missingField = true;
+        }
+        if (tgt.hasDirection && !dir) {
+          fb.className = "feedback-box warn";
+          fb.innerHTML = `Please select a direction for <strong>${tgt.label}</strong> before checking.`;
+          return;
+        }
+        userInputs[tgt.id] = { val, dir, raw: valStr };
+      }
+
+      if (missingField) {
+        fb.className = "feedback-box warn";
+        fb.innerHTML = "Please enter a numerical value for every field before checking.";
+        return;
+      }
+
+      // Evaluate each target
+      let allCorrect = true;
+      let magRightWrongDir = false;
+      let negativeWithDir = false;
+
+      for (const tgt of prob.targets) {
+        const inp = userInputs[tgt.id];
+        const expMag = Math.abs(tgt.expected);
+        const expRounded = Number(expMag.toPrecision(tgt.sigFigs || prob.sigFigs || 3));
+        const stuMag = Math.abs(inp.val);
+
+        if (tgt.hasDirection && inp.val < 0) {
+          negativeWithDir = true;
+        }
+
+        const tol = Math.max(expMag * 0.025, 0.015);
+        const magOk = (Math.abs(stuMag - expMag) <= tol) || (Math.abs(stuMag - expRounded) <= tol);
+        const dirOk = !tgt.hasDirection || (inp.dir === tgt.expectedDir);
+
+        if (!tgt.hasDirection) {
+          // Scalar target: signed value must match if expected could be signed
+          const signedOk = (Math.abs(inp.val - tgt.expected) <= tol) || (Math.abs(inp.val - Number(tgt.expected.toPrecision(tgt.sigFigs || 3))) <= tol);
+          if (!signedOk) allCorrect = false;
+        } else {
+          if (magOk && !dirOk) magRightWrongDir = true;
+          if (!magOk || !dirOk || inp.val < 0) allCorrect = false;
+        }
+      }
+
+      if (!appState.attemptedCurrent) {
+        appState.score.total++;
+        appState.attemptedCurrent = true;
+      }
+
+      if (allCorrect) {
+        if (!appState.solvedCurrent) {
+          appState.score.correct++;
+          appState.score.streak++;
+          appState.solvedCurrent = true;
+
+          const key = `${appState.currentMeta.bundle.id}::${appState.currentMeta.topic.id}`;
+          appState.topicCounts[key] = (appState.topicCounts[key] || 0) + 1;
+          saveProgress();
+          renderTopicsRow();
+        }
+        renderStats();
+
+        fb.className = "feedback-box ok";
+        fb.innerHTML = `✓ <strong>Correct!</strong> Great work. Click <strong>Next Question</strong> to continue, or <strong>More Like This</strong> to practice another one.`;
+        document.getElementById("btn-skip").textContent = "➡️ Next Question";
+
+        // Auto-show solution key on success so students can confirm their steps
+        document.getElementById("solution-content").innerHTML = prob.solutionHtml;
+        document.getElementById("solution-card").classList.add("visible");
+        document.getElementById("btn-sol").textContent = "🙈 Hide Solution";
+      } else {
+        appState.score.streak = 0;
+        saveProgress();
+        renderStats();
+
+        // Diagnostic priority: custom physics trap -> magnitude right / direction wrong -> generic hint prompt
+        const customDiag = prob.diagnose ? prob.diagnose(userInputs) : null;
+        fb.className = "feedback-box err";
+        if (customDiag) {
+          fb.innerHTML = `✗ <strong>Not quite:</strong> ${customDiag}`;
+        } else if (negativeWithDir) {
+          fb.innerHTML = `✗ <strong>Check your sign &amp; direction:</strong> Enter a positive magnitude and choose the direction from the dropdown.`;
+        } else if (magRightWrongDir) {
+          fb.innerHTML = `✗ <strong>Magnitude is right, but check your direction!</strong> Think carefully about which direction the vector points.`;
+        } else {
+          fb.innerHTML = `✗ <strong>Not quite.</strong> Double-check your formula, signs, and units—or use <strong>Hint 1</strong> below.`;
+        }
+      }
+    }
+
+    window.onload = initApp;
+  </script>
+</body>
+</html>
