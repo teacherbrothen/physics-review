@@ -50,13 +50,13 @@
       align-items: center;
       flex-wrap: wrap;
       gap: 10px;
-      margin-bottom: 12px;
+      margin-bottom: 11px;
     }
 
     .brand-row {
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 9px;
       flex-wrap: wrap;
     }
 
@@ -75,15 +75,28 @@
       border-radius: 999px;
     }
 
-    select.course-select {
+    select.course-select,
+    select.scope-select {
       padding: 5px 10px;
-      font-size: 13px;
+      font-size: 12.5px;
       font-weight: 700;
       border: 1.5px solid #0284c7;
       border-radius: 6px;
       background: #f8fafc;
       color: #0369a1;
       cursor: pointer;
+    }
+
+    select.topic-select {
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      color: #0f172a;
+      cursor: pointer;
+      max-width: 100%;
     }
 
     .stats-bar {
@@ -123,18 +136,18 @@
       padding-top: 10px;
       display: flex;
       flex-direction: column;
-      gap: 9px;
+      gap: 8px;
     }
 
     .filter-row {
       display: flex;
       align-items: center;
       flex-wrap: wrap;
-      gap: 7px;
+      gap: 6px;
     }
 
     .filter-label {
-      font-size: 11.5px;
+      font-size: 11px;
       font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
@@ -147,7 +160,7 @@
       align-items: center;
       gap: 6px;
       padding: 4px 10px;
-      font-size: 12.5px;
+      font-size: 12px;
       font-weight: 600;
       border: 1.5px solid #cbd5e1;
       border-radius: 6px;
@@ -164,9 +177,9 @@
     .topic-chip {
       display: inline-flex;
       align-items: center;
-      gap: 6px;
-      padding: 5px 11px;
-      font-size: 12.5px;
+      gap: 5px;
+      padding: 4px 10px;
+      font-size: 12px;
       font-weight: 600;
       border: 1.5px solid #cbd5e1;
       border-radius: 999px;
@@ -197,6 +210,26 @@
       font-size: 11px;
       font-weight: 700;
       opacity: 0.85;
+    }
+
+    .checklist-drawer {
+      margin-top: 4px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .checklist-drawer.open {
+      display: flex;
+    }
+    .checklist-group-title {
+      font-size: 11.5px;
+      font-weight: 800;
+      color: #334155;
+      margin-bottom: 4px;
     }
 
     /* Main Question Card */
@@ -451,7 +484,7 @@
       margin-bottom: 12px;
     }
 
-    /* Shared Solution Inner Styles (available to all bundles) */
+    /* Shared Solution Inner Styles */
     .diagram-summary-row {
       display: grid;
       grid-template-columns: 1.15fr 0.85fr;
@@ -618,12 +651,9 @@
       </div>
 
       <div class="filter-section">
-        <div class="filter-row" id="sets-row">
-          <span class="filter-label">Practice Sets:</span>
-        </div>
-        <div class="filter-row" id="topics-row">
-          <span class="filter-label">Focus:</span>
-        </div>
+        <div class="filter-row" id="scope-row"></div>
+        <div class="filter-row" id="topics-row"></div>
+        <div class="checklist-drawer" id="checklist-drawer"></div>
       </div>
     </div>
 
@@ -744,8 +774,10 @@
     let appState = {
       courseCode: "2204",
       courseLocked: false,
+      selectedTestCode: "ALL", // "test1".."test8" or "ALL"
       activeBundleIds: new Set(),
-      selectedTopicKey: "ALL",
+      selectedTopicKey: "ALL", // "ALL" or "bundleId::topicId"
+      checklistOpen: false,
       currentProb: null,
       currentMeta: null,
       hintIndex: 0,
@@ -754,6 +786,51 @@
       score: { correct: 0, total: 0, streak: 0 },
       topicCounts: {}
     };
+
+    function getTestInfo(bundle) {
+      if (bundle.testCode && bundle.testLabel) {
+        return {
+          code: bundle.testCode.toLowerCase(),
+          num: parseInt(bundle.testCode.replace(/\D/g, ""), 10) || 99,
+          label: bundle.testLabel
+        };
+      }
+      const m = (bundle.setCode || "").match(/(\d+)/);
+      if (m) {
+        const psNum = parseInt(m[1], 10);
+        const testNum = Math.ceil(psNum / 2);
+        const psA = String(testNum * 2 - 1).padStart(2, "0");
+        const psB = String(testNum * 2).padStart(2, "0");
+        return {
+          code: `test${testNum}`,
+          num: testNum,
+          label: `Test ${testNum} (PS ${psA} & PS ${psB})`
+        };
+      }
+      return { code: "other", num: 99, label: bundle.unit || "Practice" };
+    }
+
+    function getCourseBundles() {
+      return window.PHYSICS_BUNDLES.filter(b => b.courseCode === appState.courseCode);
+    }
+
+    function getAvailableTests() {
+      const map = new Map();
+      getCourseBundles().forEach(b => {
+        const info = getTestInfo(b);
+        if (!map.has(info.code)) {
+          map.set(info.code, { ...info, bundles: [] });
+        }
+        map.get(info.code).bundles.push(b);
+      });
+      return [...map.values()].sort((a, b) => a.num - b.num);
+    }
+
+    function getScopeBundles() {
+      const all = getCourseBundles();
+      if (appState.selectedTestCode === "ALL") return all;
+      return all.filter(b => getTestInfo(b).code === appState.selectedTestCode);
+    }
 
     function loadProgress() {
       try {
@@ -787,6 +864,7 @@
       loadProgress();
       const params = new URLSearchParams(window.location.search);
       const urlCourse = params.get("course");
+      const urlTest = params.get("test");
       const urlSets = params.get("sets");
 
       const availableCourses = [...new Set(window.PHYSICS_BUNDLES.map(b => b.courseCode))];
@@ -798,8 +876,8 @@
       }
 
       renderCourseHeader(availableCourses);
-      selectDefaultBundles(urlSets);
-      renderSetsRow();
+      applyInitialScope(urlTest, urlSets);
+      renderScopeRow();
       renderTopicsRow();
       renderStats();
       nextQuestion();
@@ -823,52 +901,108 @@
     function onCourseChange(newCode) {
       appState.courseCode = newCode;
       appState.selectedTopicKey = "ALL";
-      selectDefaultBundles(null);
-      renderSetsRow();
+      appState.checklistOpen = false;
+      applyInitialScope(null, null);
+      renderScopeRow();
       renderTopicsRow();
       nextQuestion();
     }
 
-    function getCourseBundles() {
-      return window.PHYSICS_BUNDLES.filter(b => b.courseCode === appState.courseCode);
-    }
-
-    function selectDefaultBundles(urlSets) {
-      const bundles = getCourseBundles();
+    function applyInitialScope(urlTest, urlSets) {
+      const tests = getAvailableTests();
+      const allBundles = getCourseBundles();
       appState.activeBundleIds.clear();
+
       if (urlSets) {
         const wanted = urlSets.split(",").map(s => s.trim().toLowerCase());
-        bundles.forEach(b => {
-          if (wanted.includes(b.id.toLowerCase()) || (b.setCode && wanted.includes(b.setCode.toLowerCase()))) {
-            appState.activeBundleIds.add(b.id);
-          }
-        });
+        const matched = allBundles.filter(b =>
+          wanted.includes(b.id.toLowerCase()) || (b.setCode && wanted.includes(b.setCode.toLowerCase()))
+        );
+        if (matched.length > 0) {
+          const matchedTests = [...new Set(matched.map(b => getTestInfo(b).code))];
+          appState.selectedTestCode = (matchedTests.length === 1) ? matchedTests[0] : "ALL";
+          matched.forEach(b => appState.activeBundleIds.add(b.id));
+          return;
+        }
       }
-      if (appState.activeBundleIds.size === 0) {
-        bundles.forEach(b => appState.activeBundleIds.add(b.id));
+
+      if (urlTest) {
+        const norm = urlTest.trim().toLowerCase();
+        if (norm === "all") {
+          appState.selectedTestCode = "ALL";
+          allBundles.forEach(b => appState.activeBundleIds.add(b.id));
+          return;
+        }
+        const targetCode = norm.startsWith("test") ? norm : `test${norm}`;
+        const found = tests.find(t => t.code === targetCode);
+        if (found) {
+          appState.selectedTestCode = found.code;
+          found.bundles.forEach(b => appState.activeBundleIds.add(b.id));
+          return;
+        }
+      }
+
+      // Default: latest loaded Test so the interface stays compact
+      if (tests.length > 0) {
+        const latest = tests[tests.length - 1];
+        appState.selectedTestCode = latest.code;
+        latest.bundles.forEach(b => appState.activeBundleIds.add(b.id));
       }
     }
 
-    function renderSetsRow() {
-      const row = document.getElementById("sets-row");
-      const bundles = getCourseBundles();
-      let html = `<span class="filter-label">Practice Sets:</span>`;
-      bundles.forEach(b => {
-        const active = appState.activeBundleIds.has(b.id);
-        html += `
-          <label class="set-pill ${active ? "active" : ""}">
-            <input type="checkbox" ${active ? "checked" : ""} onchange="toggleBundle('${b.id}')" style="accent-color:#0284c7;">
-            ${b.practiceSet}
-          </label>
-        `;
-      });
+    function onTestSelectChange(code) {
+      appState.selectedTestCode = code;
+      appState.selectedTopicKey = "ALL";
+      appState.checklistOpen = false;
+      appState.activeBundleIds.clear();
+      getScopeBundles().forEach(b => appState.activeBundleIds.add(b.id));
+      renderScopeRow();
+      renderTopicsRow();
+      nextQuestion();
+    }
+
+    function renderScopeRow() {
+      const row = document.getElementById("scope-row");
+      const tests = getAvailableTests();
+      if (tests.length === 0) {
+        row.innerHTML = `<span class="filter-label">Test:</span> <span style="font-size:12.5px; color:#64748b;">None loaded</span>`;
+        return;
+      }
+
+      let testOpts = tests.map(t =>
+        `<option value="${t.code}" ${appState.selectedTestCode === t.code ? "selected" : ""}>${t.label}</option>`
+      ).join("");
+      if (tests.length > 1) {
+        testOpts += `<option value="ALL" ${appState.selectedTestCode === "ALL" ? "selected" : ""}>All Tests (Exam Review)</option>`;
+      }
+
+      let html = `
+        <span class="filter-label">Test:</span>
+        <select class="scope-select" onchange="onTestSelectChange(this.value)">${testOpts}</select>
+      `;
+
+      // Show Practice Set checkboxes only for the chosen Test (keeps bar clean!)
+      if (appState.selectedTestCode !== "ALL") {
+        const scopeBundles = getScopeBundles();
+        html += `<span class="filter-label" style="margin-left:8px;">Sets:</span>`;
+        scopeBundles.forEach(b => {
+          const active = appState.activeBundleIds.has(b.id);
+          html += `
+            <label class="set-pill ${active ? "active" : ""}">
+              <input type="checkbox" ${active ? "checked" : ""} onchange="toggleBundle('${b.id}')" style="accent-color:#0284c7;">
+              ${b.practiceSet}
+            </label>
+          `;
+        });
+      }
+
       row.innerHTML = html;
     }
 
     function toggleBundle(bundleId) {
       if (appState.activeBundleIds.has(bundleId)) {
         if (appState.activeBundleIds.size <= 1) {
-          renderSetsRow();
+          renderScopeRow();
           return;
         }
         appState.activeBundleIds.delete(bundleId);
@@ -882,39 +1016,105 @@
           appState.selectedTopicKey = "ALL";
         }
       }
-      renderSetsRow();
+      renderScopeRow();
       renderTopicsRow();
       nextQuestion();
     }
 
     function renderTopicsRow() {
       const row = document.getElementById("topics-row");
-      const activeBundles = getCourseBundles().filter(b => appState.activeBundleIds.has(b.id));
+      const drawer = document.getElementById("checklist-drawer");
+      const activeBundles = getScopeBundles().filter(b => appState.activeBundleIds.has(b.id));
 
-      let html = `<span class="filter-label">Focus:</span>`;
-      html += `
-        <button class="topic-chip ${appState.selectedTopicKey === "ALL" ? "selected" : ""}" onclick="selectTopic('ALL')">
-          🎲 Mixed Review
-        </button>
-      `;
-
+      let totalTopics = 0;
+      let masteredTopics = 0;
       activeBundles.forEach(b => {
         b.topics.forEach(t => {
+          totalTopics++;
           const key = `${b.id}::${t.id}`;
-          const count = appState.topicCounts[key] || 0;
-          const goal = t.targetCount || 2;
-          const mastered = count >= goal;
-          const selected = (appState.selectedTopicKey === key);
-          html += `
-            <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
-              ${mastered ? "✓ " : ""}${t.label}
-              <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
-            </button>
-          `;
+          if ((appState.topicCounts[key] || 0) >= (t.targetCount || 2)) masteredTopics++;
         });
       });
 
-      row.innerHTML = html;
+      // Use compact dropdown + optional checklist drawer when > 10 topics or All Tests
+      const useDropdown = (appState.selectedTestCode === "ALL" || totalTopics > 10);
+
+      if (!useDropdown) {
+        drawer.classList.remove("open");
+        drawer.innerHTML = "";
+        let html = `<span class="filter-label">Focus:</span>`;
+        html += `
+          <button class="topic-chip ${appState.selectedTopicKey === "ALL" ? "selected" : ""}" onclick="selectTopic('ALL')">
+            🎲 Mixed Review
+          </button>
+        `;
+        activeBundles.forEach(b => {
+          b.topics.forEach(t => {
+            const key = `${b.id}::${t.id}`;
+            const count = appState.topicCounts[key] || 0;
+            const goal = t.targetCount || 2;
+            const mastered = count >= goal;
+            const selected = (appState.selectedTopicKey === key);
+            html += `
+              <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+                ${mastered ? "✓ " : ""}${t.label}
+                <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
+              </button>
+            `;
+          });
+        });
+        row.innerHTML = html;
+      } else {
+        let optGroups = `<option value="ALL" ${appState.selectedTopicKey === "ALL" ? "selected" : ""}>🎲 Mixed Review (All Selected Sets)</option>`;
+        activeBundles.forEach(b => {
+          let opts = "";
+          b.topics.forEach(t => {
+            const key = `${b.id}::${t.id}`;
+            const count = appState.topicCounts[key] || 0;
+            const goal = t.targetCount || 2;
+            const prefix = count >= goal ? "✓ " : "";
+            opts += `<option value="${key}" ${appState.selectedTopicKey === key ? "selected" : ""}>${prefix}${t.label} (${Math.min(count, goal)}/${goal})</option>`;
+          });
+          optGroups += `<optgroup label="${b.practiceSet}">${opts}</optgroup>`;
+        });
+
+        row.innerHTML = `
+          <span class="filter-label">Focus:</span>
+          <select class="topic-select" onchange="selectTopic(this.value)">${optGroups}</select>
+          <button class="btn-ghost" onclick="toggleChecklistDrawer()">📋 Mastery Checklist (${masteredTopics}/${totalTopics})</button>
+        `;
+
+        if (appState.checklistOpen) {
+          drawer.classList.add("open");
+          let dHtml = "";
+          activeBundles.forEach(b => {
+            dHtml += `<div><div class="checklist-group-title">${b.practiceSet}</div><div class="filter-row">`;
+            b.topics.forEach(t => {
+              const key = `${b.id}::${t.id}`;
+              const count = appState.topicCounts[key] || 0;
+              const goal = t.targetCount || 2;
+              const mastered = count >= goal;
+              const selected = (appState.selectedTopicKey === key);
+              dHtml += `
+                <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+                  ${mastered ? "✓ " : ""}${t.label}
+                  <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
+                </button>
+              `;
+            });
+            dHtml += `</div></div>`;
+          });
+          drawer.innerHTML = dHtml;
+        } else {
+          drawer.classList.remove("open");
+          drawer.innerHTML = "";
+        }
+      }
+    }
+
+    function toggleChecklistDrawer() {
+      appState.checklistOpen = !appState.checklistOpen;
+      renderTopicsRow();
     }
 
     function selectTopic(key) {
@@ -932,7 +1132,7 @@
       if (forceSameTopic && appState.currentMeta) {
         return appState.currentMeta;
       }
-      const activeBundles = getCourseBundles().filter(b => appState.activeBundleIds.has(b.id));
+      const activeBundles = getScopeBundles().filter(b => appState.activeBundleIds.has(b.id));
       if (appState.selectedTopicKey !== "ALL") {
         const [bId, tId] = appState.selectedTopicKey.split("::");
         const b = activeBundles.find(x => x.id === bId);
