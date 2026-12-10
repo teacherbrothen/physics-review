@@ -629,6 +629,54 @@
       font-size: 13px;
       font-weight: 600;
     }
+.mc-options-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .mc-option-btn {
+      width: 100%;
+      text-align: left;
+      background: #fff;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px 12px;
+      font-size: 14px;
+      line-height: 1.45;
+      color: #0f172a;
+      cursor: pointer;
+      display: flex;
+      align-items: flex-start;
+      gap: 9px;
+      transition: border-color 0.15s, background-color 0.15s;
+    }
+    .mc-option-btn:hover:not(:disabled) {
+      border-color: #0f172a;
+      background: #f8fafc;
+    }
+    .mc-option-btn.selected {
+      border-color: #0284c7;
+      background: #f0f9ff;
+      box-shadow: 0 0 0 1.5px #0284c7;
+    }
+    .mc-option-btn.correct-reveal {
+      border-color: #16a34a;
+      background: #f0fdf4;
+      font-weight: 600;
+    }
+    .mc-option-btn.wrong-chosen {
+      border-color: #dc2626;
+      background: #fef2f2;
+    }
+    .mc-option-btn:disabled {
+      cursor: default;
+    }
+    .mc-opt-letter {
+      font-weight: 800;
+      min-width: 26px;
+      color: #334155;
+    }
+    
   </style>
 </head>
 <body>
