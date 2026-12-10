@@ -827,7 +827,7 @@
   }
 
   window.PHYSICS_BUNDLES.push({
-    id: "2204-ps06-momentum",
+    id: "2204-ps07-momentum",
     setCode: "ps07",
     course: "Physics 2204",
     courseCode: "2204",
