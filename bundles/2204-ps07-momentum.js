@@ -828,11 +828,11 @@
 
   window.PHYSICS_BUNDLES.push({
     id: "2204-ps06-momentum",
-    setCode: "ps06",
+    setCode: "ps07",
     course: "Physics 2204",
     courseCode: "2204",
     unit: "Unit 2: Dynamics",
-    practiceSet: "PS 06: Momentum & Impulse",
+    practiceSet: "PS 07: Momentum & Impulse",
     topics: [
       { id: "momentum-basic", label: "Momentum (p = mv)", targetCount: 2, generate: generateMomentum },
       { id: "impulse-vel", label: "Impulse & Rebounds (mΔv)", targetCount: 2, generate: generateImpulseVel },
