@@ -807,10 +807,27 @@
         s = s.replace(/\s*[×xX*]\s*10\^?([+-]?\d+)/, "e$1");
         return parseFloat(s);
       }
+      ,
+      smartExamSort(arr) {
+        const numRegex = /^\s*([+-]?\d+(?:\.\d+)?)\b/;
+        const allNumeric = arr.every(o => numRegex.test(o.text));
+        if (allNumeric) {
+          return [...arr].sort((a, b) => {
+            const na = parseFloat(a.text.match(numRegex)[1]);
+            const nb = parseFloat(b.text.match(numRegex)[1]);
+            if (na !== nb) return na - nb;
+            return a.text.trim().localeCompare(b.text.trim(), undefined, { sensitivity: "base" });
+          });
+        }
+        return [...arr].sort((a, b) =>
+          a.text.trim().localeCompare(b.text.trim(), undefined, { sensitivity: "base" })
+        );
+      }
     };
   </script>
 
-  <!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+<!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+  <script src="bundles/2204-ps05-dynamics-conceptual.js"></script>
   <script src="bundles/2204-ps07-momentum.js"></script>
   <script src="bundles/2204-ps07-collisions.js"></script>
   <script src="bundles/3204-ps07-incline-systems.js"></script>
@@ -833,6 +850,8 @@
       attemptedCurrent: false,
       score: { correct: 0, total: 0, streak: 0 },
       topicCounts: {}
+      mcSelectedLetter: null,
+      mcMissedOnce: false,
     };
 
     function getTestInfo(bundle) {
@@ -1202,12 +1221,16 @@
       appState.hintIndex = 0;
       appState.solvedCurrent = false;
       appState.attemptedCurrent = false;
+appState.mcSelectedLetter = null;
+      appState.mcMissedOnce = false;
 
       const isMixed = (appState.selectedTopicKey === "ALL");
       document.getElementById("q-mode-tag").textContent = isMixed
         ? `Mixed Review • ${bundle.practiceSet}`
         : `${topic.label}`;
-      document.getElementById("q-sigfig-tag").textContent = `Round to ${prob.sigFigs || 3} sig figs`;
+      document.getElementById("q-sigfig-tag").textContent = (prob.type === "mc")
+        ? "Multiple Choice"
+        : `Round to ${prob.sigFigs || 3} sig figs`;
 
       document.getElementById("q-prompt").innerHTML = prob.prompt;
 
@@ -1224,18 +1247,42 @@
       }
 
       const ansPanel = document.getElementById("answer-panel");
-      let inputsHtml = "";
-      prob.targets.forEach(tgt => {
-        let dirHtml = "";
-        if (tgt.hasDirection) {
-          const opts = tgt.dirOptions.map(d => `<option value="${d}">${d}</option>`).join("");
-          dirHtml = `
-            <select class="dir-select" id="dir_${tgt.id}">
-              <option value="">-- direction --</option>
-              ${opts}
-            </select>
+      if (prob.type === "mc") {
+        let mcHtml = `<div class="mc-options-list">`;
+        prob.options.forEach(opt => {
+          mcHtml += `
+            <button type="button" class="mc-option-btn" id="mc_${opt.letter}" onclick="selectMcOption('${opt.letter}')">
+              <span class="mc-opt-letter">(${opt.letter})</span>
+              <span>${opt.text}</span>
+            </button>
           `;
-        }
+        });
+        mcHtml += `</div>`;
+        ansPanel.innerHTML = mcHtml;
+      } else {
+        let inputsHtml = "";
+        prob.targets.forEach(tgt => {
+          let dirHtml = "";
+          if (tgt.hasDirection) {
+            const opts = tgt.dirOptions.map(d => `<option value="${d}">${d}</option>`).join("");
+            dirHtml = `
+              <select class="dir-select" id="dir_${tgt.id}">
+                <option value="">-- direction --</option>
+                ${opts}
+              </select>
+            `;
+          }
+          inputsHtml += `
+            <div class="target-row">
+              <label for="ans_${tgt.id}">${tgt.label}:</label>
+              <input type="text" inputmode="decimal" class="ans-input" id="ans_${tgt.id}" placeholder="value" onkeydown="if(event.key==='Enter') checkStudentAnswer()">
+              <span class="unit-lbl">${tgt.unit}</span>
+              ${dirHtml}
+            </div>
+          `;
+        });
+        ansPanel.innerHTML = inputsHtml;
+      }
         inputsHtml += `
           <div class="target-row">
             <label for="ans_${tgt.id}">${tgt.label}:</label>
@@ -1321,12 +1368,78 @@
         btn.textContent = "🙈 Hide Solution";
       }
     }
-
-    function checkStudentAnswer() {
+function selectMcOption(letter) {
+      if (appState.solvedCurrent) return;
+      appState.mcSelectedLetter = letter;
+      document.querySelectorAll(".mc-option-btn").forEach(btn => btn.classList.remove("selected"));
+      const active = document.getElementById(`mc_${letter}`);
+      if (active) active.classList.add("selected");
+    }
+    function 
+    checkStudentAnswer() {
       const prob = appState.currentProb;
       if (!prob) return;
 
       const fb = document.getElementById("feedback-box");
+      if (prob.type === "mc") {
+        if (!appState.mcSelectedLetter) {
+          fb.className = "feedback-box warn";
+          fb.innerHTML = "Please select an option (A–D) before checking.";
+          return;
+        }
+        const chosen = prob.options.find(o => o.letter === appState.mcSelectedLetter);
+        const btn = document.getElementById(`mc_${chosen.letter}`);
+
+        if (!appState.attemptedCurrent) {
+          appState.score.total++;
+          appState.attemptedCurrent = true;
+        }
+
+        if (chosen.isCorrect) {
+          if (btn) {
+            btn.classList.remove("selected");
+            btn.classList.add("correct-reveal");
+          }
+          document.querySelectorAll(".mc-option-btn").forEach(b => b.disabled = true);
+
+          if (!appState.solvedCurrent) {
+            appState.solvedCurrent = true;
+            if (!appState.mcMissedOnce) {
+              appState.score.correct++;
+              appState.score.streak++;
+              const key = `${appState.currentMeta.bundle.id}::${appState.currentMeta.topic.id}`;
+              appState.topicCounts[key] = (appState.topicCounts[key] || 0) + 1;
+              saveProgress();
+              renderTopicsRow();
+            }
+          }
+          renderStats();
+
+          fb.className = "feedback-box ok";
+          fb.innerHTML = appState.mcMissedOnce
+            ? `✓ <strong>Correct!</strong> ${chosen.feedback}<br><em>(Click <strong>More Like This</strong> to earn mastery on a fresh version!)</em>`
+            : `✓ <strong>Correct!</strong> ${chosen.feedback}`;
+          document.getElementById("btn-skip").textContent = "➡️ Next Question";
+
+          if (prob.solutionHtml) {
+            document.getElementById("solution-content").innerHTML = prob.solutionHtml;
+            document.getElementById("solution-card").classList.add("visible");
+            document.getElementById("btn-sol").textContent = "🙈 Hide Solution";
+          }
+        } else {
+          appState.mcMissedOnce = true;
+          appState.score.streak = 0;
+          saveProgress();
+          renderStats();
+          if (btn) {
+            btn.classList.remove("selected");
+            btn.classList.add("wrong-chosen");
+          }
+          fb.className = "feedback-box err";
+          fb.innerHTML = `✗ <strong>Not quite:</strong> ${chosen.feedback}`;
+        }
+        return;
+      }
       const userInputs = {};
       let missingField = false;
 
