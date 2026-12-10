@@ -931,18 +931,17 @@
     return createProblem(setup, motionDir, fric, kt, kg);
   }
 
-  window.PHYSICS_BUNDLES.push({
-    id: "3204-ps07-inclines",
+ window.PHYSICS_BUNDLES.push({
+    id: "3204-ps07-incline-systems",
     setCode: "ps07",
     course: "Physics 3204",
     courseCode: "3204",
     unit: "Unit 1: Dynamics",
-    practiceSet: "PS 07: Inclined Planes & Pulleys",
+    practiceSet: "PS 07: Incline Systems",
     topics: [
       { id: "incline-hanging-frictionless", label: "Incline + Hanging (Frictionless)", targetCount: 2, generate: genInclineHangingFrictionless },
       { id: "incline-hanging-friction", label: "Incline + Hanging (With Friction)", targetCount: 2, generate: genInclineHangingFriction },
       { id: "flat-incline", label: "Flat Surface + Incline", targetCount: 2, generate: genFlatIncline },
-      { id: "pulley-kinematics", label: "Pulley + Kinematics Extensions", targetCount: 2, generate: genPulleyKinematics }
+      { id: "pulley-kinematics", label: "System + Kinematics Extensions", targetCount: 2, generate: genPulleyKinematics }
     ]
   });
-})();
