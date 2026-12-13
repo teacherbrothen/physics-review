@@ -1,5 +1,5 @@
 window.PHYSICS_TEST_MAP = {
-  // Test 2 (PS 03 & PS 04)
+  // Test 2 (PS 03 & PS 04) — First part of Dynamics (+ Elevators when added)
   "2204-ps03-net-force": {
     testCode: "test2",
     testLabel: "Test 2 (PS 03 & PS 04)",
@@ -17,16 +17,31 @@ window.PHYSICS_TEST_MAP = {
     isMC: true
   },
 
-  // Test 3 (PS 05 & PS 06)
+  // Test 3 (PS 05 & PS 06) — Atwood, Half-Atwood, Momentum & Collisions
+  "2204-ps05-atwood": {
+    testCode: "test3",
+    testLabel: "Test 3 (PS 05 & PS 06)",
+    practiceSet: "PS 05: Atwood & Half-Atwood"
+  },
   "2204-ps06-atwood": {
     testCode: "test3",
     testLabel: "Test 3 (PS 05 & PS 06)",
     practiceSet: "PS 05: Atwood & Half-Atwood"
   },
+  "2204-ps06-momentum": {
+    testCode: "test3",
+    testLabel: "Test 3 (PS 05 & PS 06)",
+    practiceSet: "PS 06: Momentum & Impulse"
+  },
   "2204-ps07-momentum": {
     testCode: "test3",
     testLabel: "Test 3 (PS 05 & PS 06)",
     practiceSet: "PS 06: Momentum & Impulse"
+  },
+  "2204-ps06-collisions": {
+    testCode: "test3",
+    testLabel: "Test 3 (PS 05 & PS 06)",
+    practiceSet: "PS 06: Conservation of Momentum"
   },
   "2204-ps07-collisions": {
     testCode: "test3",
