@@ -868,7 +868,8 @@
     };
   </script>
 
-  <!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+<!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+  <script src="bundles/test-map.js"></script>
   <script src="bundles/2204-ps03-net-force.js"></script>
   <script src="bundles/2204-ps04-oblique-forces.js"></script>
   <script src="bundles/2204-ps05-dynamics-conceptual.js"></script>
@@ -899,7 +900,33 @@
       mcMissedOnce: false
     };
 
+  function getBundleMap(bundle) {
+      return (window.PHYSICS_TEST_MAP && window.PHYSICS_TEST_MAP[bundle.id]) || null;
+    }
+
+    function getBundleLabel(bundle) {
+      const ov = getBundleMap(bundle);
+      return (ov && ov.practiceSet) ? ov.practiceSet : bundle.practiceSet;
+    }
+
+    function isBundleMC(bundle) {
+      const ov = getBundleMap(bundle);
+      return Boolean((ov && ov.isMC) || bundle.isMC);
+    }
+
+    function isTopicMC(bundle, topic) {
+      return Boolean(topic.isMC || isBundleMC(bundle));
+    }
+
     function getTestInfo(bundle) {
+      const ov = getBundleMap(bundle);
+      if (ov && ov.testCode && ov.testLabel) {
+        return {
+          code: ov.testCode.toLowerCase(),
+          num: parseInt(ov.testCode.replace(/\D/g, ""), 10) || 99,
+          label: ov.testLabel
+        };
+      }
       if (bundle.testCode && bundle.testLabel) {
         return {
           code: bundle.testCode.toLowerCase(),
@@ -907,6 +934,20 @@
           label: bundle.testLabel
         };
       }
+      const m = (bundle.setCode || "").match(/(\d+)/);
+      if (m) {
+        const psNum = parseInt(m[1], 10);
+        const testNum = Math.ceil(psNum / 2);
+        const psA = String(testNum * 2 - 1).padStart(2, "0");
+        const psB = String(testNum * 2).padStart(2, "0");
+        return {
+          code: `test${testNum}`,
+          num: testNum,
+          label: `Test ${testNum} (PS ${psA} & PS ${psB})`
+        };
+      }
+      return { code: "other", num: 99, label: bundle.unit || "Practice" };
+    }
       const m = (bundle.setCode || "").match(/(\d+)/);
       if (m) {
         const psNum = parseInt(m[1], 10);
@@ -1095,12 +1136,14 @@
       if (appState.selectedTestCode !== "ALL") {
         const scopeBundles = getScopeBundles();
         html += `<span class="filter-label" style="margin-left:8px;">Sets:</span>`;
-        scopeBundles.forEach(b => {
+      scopeBundles.forEach(b => {
           const active = appState.activeBundleIds.has(b.id);
+          const mc = isBundleMC(b);
           html += `
-            <label class="set-pill ${active ? "active" : ""}">
-              <input type="checkbox" ${active ? "checked" : ""} onchange="toggleBundle('${b.id}')" style="accent-color:#0284c7;">
-              ${b.practiceSet}
+            <label class="set-pill ${mc ? "mc-pill" : ""} ${active ? "active" : ""}">
+              <input type="checkbox" ${active ? "checked" : ""} onchange="toggleBundle('${b.id}')" style="accent-color:${mc ? "#7c3aed" : "#0284c7"};">
+              ${mc ? `<span class="mc-badge">MC</span>` : ""}
+              ${getBundleLabel(b)}
             </label>
           `;
         });
