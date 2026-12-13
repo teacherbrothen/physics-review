@@ -5,6 +5,12 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Physics Practice &amp; Review</title>
   <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
       background: #f1f5f9;
@@ -13,49 +19,224 @@
       justify-content: center;
       align-items: center;
       min-height: 100vh;
-      margin: 0;
-      padding: 20px;
+      padding: 20px 16px;
     }
+
     .card {
       background: #fff;
       border: 1.5px solid #0f172a;
       border-radius: 10px;
-      padding: 28px 32px;
-      max-width: 440px;
+      padding: 26px 26px 28px;
+      max-width: 520px;
       width: 100%;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.06);
+    }
+
+    h1 {
+      font-size: 22px;
+      font-weight: 800;
       text-align: center;
-      box-shadow: 0 4px 12px rgba(0,0,0,0.06);
+      margin-bottom: 6px;
     }
-    h1 { font-size: 22px; margin: 0 0 8px; }
-    p { font-size: 14px; color: #475569; margin: 0 0 22px; }
-    .links { display: flex; flex-direction: column; gap: 12px; }
-    a.course-btn {
-      display: block;
-      padding: 13px 18px;
-      border: 1.5px solid #0f172a;
-      border-radius: 7px;
-      text-decoration: none;
-      font-size: 15px;
-      font-weight: 700;
-      color: #0f172a;
+
+    .subtitle {
+      font-size: 14px;
+      color: #475569;
+      text-align: center;
+      margin-bottom: 22px;
+    }
+
+    .course-panel {
       background: #f8fafc;
-      transition: all 0.15s;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      padding: 15px 16px;
+      margin-bottom: 14px;
     }
-    a.course-btn:hover {
+    .course-panel:last-child {
+      margin-bottom: 0;
+    }
+
+    .course-title {
+      font-size: 15.5px;
+      font-weight: 800;
+      margin-bottom: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .course-tag {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #475569;
+      background: #e2e8f0;
+      padding: 2px 8px;
+      border-radius: 999px;
+    }
+
+    .picker-row {
+      display: flex;
+      gap: 8px;
+      align-items: stretch;
+    }
+
+    select.test-select {
+      flex: 1 1 auto;
+      min-width: 0;
+      padding: 10px 11px;
+      font-size: 14px;
+      font-weight: 600;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      color: #0f172a;
+      cursor: pointer;
+    }
+
+    button.go-btn {
+      flex: 0 0 auto;
+      padding: 10px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      border: 1.5px solid #0284c7;
+      border-radius: 6px;
       background: #0284c7;
-      border-color: #0284c7;
       color: #fff;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s;
+    }
+    button.go-btn:hover {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+    button.go-btn:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 460px) {
+      .picker-row {
+        flex-direction: column;
+      }
     }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>Physics Practice &amp; Review</h1>
-    <p>Choose your course to start practicing:</p>
-    <div class="links">
-      <a class="course-btn" href="review.html?course=2204">Physics 2204 Review</a>
-      <a class="course-btn" href="review.html?course=3204">Physics 3204 Review</a>
+    <p class="subtitle">Choose your course and test to start practicing:</p>
+
+    <div class="course-panel">
+      <div class="course-title">
+        <span>Physics 2204</span>
+        <span class="course-tag" id="tag-2204">Loading...</span>
+      </div>
+      <form action="review.html" method="get" class="picker-row">
+        <input type="hidden" name="course" value="2204">
+        <select class="test-select" name="test" id="sel-2204"></select>
+        <button type="submit" class="go-btn" id="btn-2204">Start →</button>
+      </form>
+    </div>
+
+    <div class="course-panel">
+      <div class="course-title">
+        <span>Physics 3204</span>
+        <span class="course-tag" id="tag-3204">Loading...</span>
+      </div>
+      <form action="review.html" method="get" class="picker-row">
+        <input type="hidden" name="course" value="3204">
+        <select class="test-select" name="test" id="sel-3204"></select>
+        <button type="submit" class="go-btn" id="btn-3204">Start →</button>
+      </form>
     </div>
   </div>
+
+  <!-- Lightweight registry stub so bundles can register their metadata -->
+  <script>
+    window.PHYSICS_BUNDLES = [];
+    window.PhysicsKit = { tex: (s) => s };
+  </script>
+
+  <!-- Keep this list matching the bundles in review.html -->
+  <script src="bundles/2204-ps03-net-force.js"></script>
+  <script src="bundles/2204-ps04-oblique-forces.js"></script>
+  <script src="bundles/2204-ps05-dynamics-conceptual.js"></script>
+  <script src="bundles/2204-ps06-atwood.js"></script>
+  <script src="bundles/2204-ps07-momentum.js"></script>
+  <script src="bundles/2204-ps07-collisions.js"></script>
+  <script src="bundles/3204-ps07-incline-systems.js"></script>
+
+  <script>
+    function getTestInfo(bundle) {
+      if (bundle.testCode && bundle.testLabel) {
+        return {
+          code: bundle.testCode.toLowerCase(),
+          num: parseInt(bundle.testCode.replace(/\D/g, ""), 10) || 99,
+          label: bundle.testLabel
+        };
+      }
+      const m = (bundle.setCode || "").match(/(\d+)/);
+      if (m) {
+        const psNum = parseInt(m[1], 10);
+        const testNum = Math.ceil(psNum / 2);
+        const psA = String(testNum * 2 - 1).padStart(2, "0");
+        const psB = String(testNum * 2).padStart(2, "0");
+        return {
+          code: `test${testNum}`,
+          num: testNum,
+          label: `Test ${testNum} (PS ${psA} & PS ${psB})`
+        };
+      }
+      return { code: "other", num: 99, label: bundle.unit || "Practice" };
+    }
+
+    function populateCourseDropdown(courseCode) {
+      const bundles = window.PHYSICS_BUNDLES.filter(b => b.courseCode === courseCode);
+      const sel = document.getElementById(`sel-${courseCode}`);
+      const btn = document.getElementById(`btn-${courseCode}`);
+      const tag = document.getElementById(`tag-${courseCode}`);
+
+      if (bundles.length === 0) {
+        sel.innerHTML = `<option value="">No tests loaded yet</option>`;
+        sel.disabled = true;
+        btn.disabled = true;
+        tag.textContent = "Coming soon";
+        return;
+      }
+
+      const map = new Map();
+      bundles.forEach(b => {
+        const info = getTestInfo(b);
+        if (!map.has(info.code)) {
+          map.set(info.code, { ...info, count: 0 });
+        }
+        map.get(info.code).count++;
+      });
+
+      const tests = [...map.values()].sort((a, b) => a.num - b.num);
+      tag.textContent = `${tests.length} ${tests.length === 1 ? "Test" : "Tests"} Ready`;
+
+      let opts = tests.map(t =>
+        `<option value="${t.code}">${t.label}</option>`
+      ).join("");
+
+      if (tests.length > 1) {
+        opts += `<option value="all">All Tests (Exam Review)</option>`;
+      }
+
+      sel.innerHTML = opts;
+      sel.value = tests[tests.length - 1].code;
+    }
+
+    window.onload = function () {
+      populateCourseDropdown("2204");
+      populateCourseDropdown("3204");
+    };
+  </script>
 </body>
 </html>
