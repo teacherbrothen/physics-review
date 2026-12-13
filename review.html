@@ -679,6 +679,47 @@
       font-size: 13px;
       font-weight: 600;
     }
+
+    /* Distinct styling for Multiple Choice (MC) sets, chips & badges */
+    .set-pill.mc-pill {
+      border-color: #c4b5fd;
+      background: #faf5ff;
+      color: #6d28d9;
+    }
+    .set-pill.mc-pill.active {
+      border-color: #7c3aed;
+      background: #ede9fe;
+      color: #5b21b6;
+    }
+    .topic-chip.mc-chip {
+      border-color: #c4b5fd;
+      background: #faf5ff;
+      color: #5b21b6;
+    }
+    .topic-chip.mc-chip.selected {
+      border-color: #6d28d9;
+      background: #6d28d9;
+      color: #fff;
+    }
+    .mc-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #7c3aed;
+      color: #fff;
+    }
+    .topic-chip.selected .mc-badge {
+      background: #fff;
+      color: #6d28d9;
+    }
+    .sigfig-tag.mc-tag {
+      color: #6b21a8;
+      background: #f3e8ff;
+      border-color: #d8b4fe;
+    }
   </style>
 </head>
 <body>
