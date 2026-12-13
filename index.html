@@ -163,6 +163,7 @@
   </script>
 
   <!-- Keep this list matching the bundles in review.html -->
+  <script src="bundles/test-map.js"></script>
   <script src="bundles/2204-ps03-net-force.js"></script>
   <script src="bundles/2204-ps04-oblique-forces.js"></script>
   <script src="bundles/2204-ps05-dynamics-conceptual.js"></script>
@@ -173,6 +174,15 @@
 
   <script>
     function getTestInfo(bundle) {
+      const ov = window.PHYSICS_TEST_MAP && window.PHYSICS_TEST_MAP[bundle.id];
+      if (ov && ov.testCode && ov.testLabel) {
+        return {
+          code: ov.testCode.toLowerCase(),
+          num: parseInt(ov.testCode.replace(/\D/g, ""), 10) || 99,
+          label: ov.testLabel
+        };
+      }
+      if (bundle.testCode && bundle.testLabel) {
       if (bundle.testCode && bundle.testLabel) {
         return {
           code: bundle.testCode.toLowerCase(),
