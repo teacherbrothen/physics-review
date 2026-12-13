@@ -16,6 +16,11 @@ window.PHYSICS_TEST_MAP = {
     practiceSet: "PS 04: Dynamics Conceptual",
     isMC: true
   },
+  "2204-ps04-elevators": {
+    testCode: "test2",
+    testLabel: "Test 2 (PS 03 & PS 04)",
+    practiceSet: "PS 04: Elevator Problems"
+  },
 
   // Test 3 (PS 05 & PS 06) — Atwood, Half-Atwood, Momentum & Collisions
   "2204-ps05-atwood": {
