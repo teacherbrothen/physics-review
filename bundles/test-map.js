@@ -5,6 +5,12 @@ window.PHYSICS_TEST_MAP = {
     testLabel: "Test 2 (PS 03 & PS 04)",
     practiceSet: "PS 03: Net Force & 2nd Law"
   },
+
+  "2204-ps04-friction": {
+    testCode: "test2",
+    testLabel: "Test 2 (PS 03 & PS 04)",
+    practiceSet: "PS 04: 1D Kinetic Friction"
+  },
   "2204-ps04-oblique-forces": {
     testCode: "test2",
     testLabel: "Test 2 (PS 03 & PS 04)",
