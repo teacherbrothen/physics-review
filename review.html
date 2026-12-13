@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -174,6 +173,16 @@
       background: #e0f2fe;
       color: #0369a1;
     }
+    .set-pill.mc-pill {
+      border-color: #c4b5fd;
+      background: #faf5ff;
+      color: #6d28d9;
+    }
+    .set-pill.mc-pill.active {
+      border-color: #7c3aed;
+      background: #ede9fe;
+      color: #5b21b6;
+    }
 
     .topic-chip {
       display: inline-flex;
@@ -191,9 +200,19 @@
     .topic-chip:hover {
       border-color: #64748b;
     }
+    .topic-chip.mc-chip {
+      border-color: #c4b5fd;
+      background: #faf5ff;
+      color: #5b21b6;
+    }
     .topic-chip.selected {
       border-color: #0f172a;
       background: #0f172a;
+      color: #fff;
+    }
+    .topic-chip.mc-chip.selected {
+      border-color: #6d28d9;
+      background: #6d28d9;
       color: #fff;
     }
     .topic-chip.mastered {
@@ -205,6 +224,25 @@
       background: #15803d;
       color: #fff;
       border-color: #15803d;
+    }
+
+    .mc-badge {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      padding: 1px 6px;
+      border-radius: 999px;
+      background: #7c3aed;
+      color: #fff;
+    }
+    .topic-chip.selected .mc-badge {
+      background: #fff;
+      color: #6d28d9;
+    }
+    .topic-chip.mastered:not(.selected) .mc-badge {
+      background: #16a34a;
+      color: #fff;
     }
 
     .chip-count {
@@ -271,6 +309,11 @@
       border: 1px solid #bae6fd;
       padding: 3px 9px;
       border-radius: 4px;
+    }
+    .sigfig-tag.mc-tag {
+      color: #6b21a8;
+      background: #f3e8ff;
+      border-color: #d8b4fe;
     }
 
     .q-body-grid {
@@ -387,9 +430,9 @@
       background: #f8fafc;
     }
     .mc-option-btn.selected {
-      border-color: #0284c7;
-      background: #f0f9ff;
-      box-shadow: 0 0 0 1.5px #0284c7;
+      border-color: #7c3aed;
+      background: #faf5ff;
+      box-shadow: 0 0 0 1.5px #7c3aed;
     }
     .mc-option-btn.correct-reveal {
       border-color: #16a34a;
@@ -679,47 +722,6 @@
       font-size: 13px;
       font-weight: 600;
     }
-
-    /* Distinct styling for Multiple Choice (MC) sets, chips & badges */
-    .set-pill.mc-pill {
-      border-color: #c4b5fd;
-      background: #faf5ff;
-      color: #6d28d9;
-    }
-    .set-pill.mc-pill.active {
-      border-color: #7c3aed;
-      background: #ede9fe;
-      color: #5b21b6;
-    }
-    .topic-chip.mc-chip {
-      border-color: #c4b5fd;
-      background: #faf5ff;
-      color: #5b21b6;
-    }
-    .topic-chip.mc-chip.selected {
-      border-color: #6d28d9;
-      background: #6d28d9;
-      color: #fff;
-    }
-    .mc-badge {
-      display: inline-block;
-      font-size: 10px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      padding: 1px 6px;
-      border-radius: 999px;
-      background: #7c3aed;
-      color: #fff;
-    }
-    .topic-chip.selected .mc-badge {
-      background: #fff;
-      color: #6d28d9;
-    }
-    .sigfig-tag.mc-tag {
-      color: #6b21a8;
-      background: #f3e8ff;
-      border-color: #d8b4fe;
-    }
   </style>
 </head>
 <body>
@@ -868,7 +870,7 @@
     };
   </script>
 
-<!-- DROP PRACTICE BUNDLES HERE (1 line per bundle) -->
+  <!-- Central Test Map + Practice Bundles -->
   <script src="bundles/test-map.js"></script>
   <script src="bundles/2204-ps03-net-force.js"></script>
   <script src="bundles/2204-ps04-oblique-forces.js"></script>
@@ -900,7 +902,7 @@
       mcMissedOnce: false
     };
 
-  function getBundleMap(bundle) {
+    function getBundleMap(bundle) {
       return (window.PHYSICS_TEST_MAP && window.PHYSICS_TEST_MAP[bundle.id]) || null;
     }
 
@@ -934,20 +936,6 @@
           label: bundle.testLabel
         };
       }
-      const m = (bundle.setCode || "").match(/(\d+)/);
-      if (m) {
-        const psNum = parseInt(m[1], 10);
-        const testNum = Math.ceil(psNum / 2);
-        const psA = String(testNum * 2 - 1).padStart(2, "0");
-        const psB = String(testNum * 2).padStart(2, "0");
-        return {
-          code: `test${testNum}`,
-          num: testNum,
-          label: `Test ${testNum} (PS ${psA} & PS ${psB})`
-        };
-      }
-      return { code: "other", num: 99, label: bundle.unit || "Practice" };
-    }
       const m = (bundle.setCode || "").match(/(\d+)/);
       if (m) {
         const psNum = parseInt(m[1], 10);
@@ -1136,7 +1124,7 @@
       if (appState.selectedTestCode !== "ALL") {
         const scopeBundles = getScopeBundles();
         html += `<span class="filter-label" style="margin-left:8px;">Sets:</span>`;
-      scopeBundles.forEach(b => {
+        scopeBundles.forEach(b => {
           const active = appState.activeBundleIds.has(b.id);
           const mc = isBundleMC(b);
           html += `
@@ -1207,8 +1195,10 @@
             const goal = t.targetCount || 2;
             const mastered = count >= goal;
             const selected = (appState.selectedTopicKey === key);
+            const mc = isTopicMC(b, t);
             html += `
-              <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+              <button class="topic-chip ${mc ? "mc-chip" : ""} ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+                ${mc ? `<span class="mc-badge">MC</span>` : ""}
                 ${mastered ? "✓ " : ""}${t.label}
                 <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
               </button>
@@ -1224,10 +1214,10 @@
             const key = `${b.id}::${t.id}`;
             const count = appState.topicCounts[key] || 0;
             const goal = t.targetCount || 2;
-            const prefix = count >= goal ? "✓ " : "";
+            const prefix = (count >= goal ? "✓ " : "") + (isTopicMC(b, t) ? "[MC] " : "");
             opts += `<option value="${key}" ${appState.selectedTopicKey === key ? "selected" : ""}>${prefix}${t.label} (${Math.min(count, goal)}/${goal})</option>`;
           });
-          optGroups += `<optgroup label="${b.practiceSet}">${opts}</optgroup>`;
+          optGroups += `<optgroup label="${getBundleLabel(b)}">${opts}</optgroup>`;
         });
 
         row.innerHTML = `
@@ -1240,15 +1230,17 @@
           drawer.classList.add("open");
           let dHtml = "";
           activeBundles.forEach(b => {
-            dHtml += `<div><div class="checklist-group-title">${b.practiceSet}</div><div class="filter-row">`;
+            dHtml += `<div><div class="checklist-group-title">${getBundleLabel(b)}</div><div class="filter-row">`;
             b.topics.forEach(t => {
               const key = `${b.id}::${t.id}`;
               const count = appState.topicCounts[key] || 0;
               const goal = t.targetCount || 2;
               const mastered = count >= goal;
               const selected = (appState.selectedTopicKey === key);
+              const mc = isTopicMC(b, t);
               dHtml += `
-                <button class="topic-chip ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+                <button class="topic-chip ${mc ? "mc-chip" : ""} ${selected ? "selected" : ""} ${mastered ? "mastered" : ""}" onclick="selectTopic('${key}')">
+                  ${mc ? `<span class="mc-badge">MC</span>` : ""}
                   ${mastered ? "✓ " : ""}${t.label}
                   <span class="chip-count">(${Math.min(count, goal)}/${goal})</span>
                 </button>
@@ -1311,11 +1303,17 @@
 
       const isMixed = (appState.selectedTopicKey === "ALL");
       document.getElementById("q-mode-tag").textContent = isMixed
-        ? `Mixed Review • ${bundle.practiceSet}`
+        ? `Mixed Review • ${getBundleLabel(bundle)}`
         : `${topic.label}`;
-      document.getElementById("q-sigfig-tag").textContent = (prob.type === "mc")
-        ? "Multiple Choice"
-        : `Round to ${prob.sigFigs || 3} sig figs`;
+
+      const sfTag = document.getElementById("q-sigfig-tag");
+      if (prob.type === "mc") {
+        sfTag.textContent = "MC • Multiple Choice";
+        sfTag.classList.add("mc-tag");
+      } else {
+        sfTag.textContent = `Round to ${prob.sigFigs || 3} sig figs`;
+        sfTag.classList.remove("mc-tag");
+      }
 
       document.getElementById("q-prompt").innerHTML = prob.prompt;
 
