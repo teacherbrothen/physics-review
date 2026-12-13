@@ -61,6 +61,19 @@ window.PHYSICS_TEST_MAP = {
   },
 
   // Physics 3204
+
+  // Physics 3204
+  "3204-ps02-2d-collisions": {
+    testCode: "test1",
+    testLabel: "Test 1 (PS 01 & PS 02)",
+    practiceSet: "PS 02: 2D Collisions & Explosions"
+  },
+  
+  "3204-ps07-incline-systems": {
+    testCode: "test4",
+    testLabel: "Test 4 (PS 07 & PS 08)",
+    practiceSet: "PS 07: Incline Systems"
+  }
   "3204-ps07-incline-systems": {
     testCode: "test4",
     testLabel: "Test 4 (PS 07 & PS 08)",
