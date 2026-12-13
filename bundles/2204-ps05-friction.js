@@ -548,8 +548,8 @@
     };
   }
 
-  const bundle = {
-    id: "2204-ps05-friction",
+ const bundle = {
+    id: "2204-ps04-friction",
     course: "2204",
     title: "1D Kinetic Friction",
     description: "Horizontal kinetic friction, constant-velocity equilibrium, net force, and solving for μ.",
@@ -563,11 +563,3 @@
       return buildProblem(topicId);
     }
   };
-
-  if (Array.isArray(window.PHYSICS_BUNDLES)) {
-    window.PHYSICS_BUNDLES.push(bundle);
-  } else {
-    window.PHYSICS_BUNDLES = window.PHYSICS_BUNDLES || {};
-    window.PHYSICS_BUNDLES[bundle.id] = bundle;
-  }
-})();
