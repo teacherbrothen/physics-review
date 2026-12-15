@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Physics Practice &amp; Test Review</title>
 
   <!-- KaTeX for physics typography -->
@@ -870,8 +873,6 @@
     };
   </script>
 
-
-
   <!-- Main Review App Controller -->
   <script>
     const STORAGE_KEY = "physics_review_progress_v1";
@@ -1381,7 +1382,7 @@
       const picked = pickBundleAndTopic(false);
       if (!picked) {
         document.getElementById("q-prompt").innerHTML =
-          `No practice bundles loaded for <strong>Physics ${appState.courseCode}</strong>. Check that the bundle file in <code>bundles/</code> matches its <code>&lt;script src="..."&gt;</code> tag in <code>review.html</code>.`;
+          `No practice bundles loaded for <strong>Physics ${appState.courseCode}</strong>. Check that the bundle file in <code>bundles/</code> matches its entry in <code>review.html</code>.`;
         document.getElementById("answer-panel").innerHTML = "";
         document.getElementById("q-diagram-box").style.display = "none";
         return;
@@ -1604,18 +1605,46 @@
         }
       }
     }
+  </script>
 
-  Promise.all(loads).then(() => {
-        const start = () => {
-          populateCourseDropdown("2204");
-          populateCourseDropdown("3204");
+  <!-- Dev Cache-Buster: loads test-map + all bundles fresh on every refresh -->
+  <script>
+    (function () {
+      const bust = Date.now(); // Change to "1.0" when finished building
+      const bundleFiles = [
+        "bundles/test-map.js",
+        "bundles/2204-ps03-net-force.js",
+        "bundles/2204-ps04-friction.js",
+        "bundles/2204-ps04-oblique-forces.js",
+        "bundles/2204-ps04-elevators.js",
+        "bundles/2204-ps05-dynamics-conceptual.js",
+        "bundles/2204-ps06-atwood.js",
+        "bundles/2204-ps07-momentum.js",
+        "bundles/2204-ps07-collisions.js",
+        "bundles/3204-ps02-2d-collisions.js",
+        "bundles/3204-ps07-incline-systems.js"
+      ];
+
+      const loads = bundleFiles.map((src) => new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = `${src}?v=${bust}`;
+        s.async = false;
+        s.onload = resolve;
+        s.onerror = () => {
+          console.warn("Failed to load bundle:", src);
+          resolve();
         };
+        document.body.appendChild(s);
+      }));
+
+      Promise.all(loads).then(() => {
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", start);
+          document.addEventListener("DOMContentLoaded", initApp);
         } else {
-          start();
+          initApp();
         }
       });
+    })();
   </script>
 </body>
 </html>
