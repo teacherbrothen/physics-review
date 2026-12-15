@@ -3,7 +3,10 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Physics Practice &amp; Review </title>
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Physics Practice &amp; Review</title>
   <style>
     * {
       box-sizing: border-box;
@@ -162,8 +165,6 @@
     window.PhysicsKit = { tex: (s) => s };
   </script>
 
-
-
   <script>
     function getTestInfo(bundle) {
       const ov = window.PHYSICS_TEST_MAP && window.PHYSICS_TEST_MAP[bundle.id];
@@ -234,13 +235,9 @@
       sel.value = tests[tests.length - 1].code;
     }
 
-  ;
-  </script>
-
-  <!-- Dev Cache-Buster: loads all bundles fresh on every refresh -->
-  <script>
+    // Dev Cache-Buster: loads test-map + all bundles fresh on every refresh
     (function () {
-      const bust = Date.now(); // Change to a fixed string like "1.0" when finished building
+      const bust = Date.now(); // Change to "1.0" when finished building
       const bundleFiles = [
         "bundles/test-map.js",
         "bundles/2204-ps03-net-force.js",
@@ -258,20 +255,24 @@
       const loads = bundleFiles.map((src) => new Promise((resolve) => {
         const s = document.createElement("script");
         s.src = `${src}?v=${bust}`;
-        s.async = false; // downloads in parallel, executes in exact array order
+        s.async = false;
         s.onload = resolve;
         s.onerror = () => {
-          console.warn("Failed to load:", src);
+          console.warn("Failed to load bundle:", src);
           resolve();
         };
         document.body.appendChild(s);
       }));
 
       Promise.all(loads).then(() => {
+        const start = () => {
+          populateCourseDropdown("2204");
+          populateCourseDropdown("3204");
+        };
         if (document.readyState === "loading") {
-          document.addEventListener("DOMContentLoaded", initApp);
+          document.addEventListener("DOMContentLoaded", start);
         } else {
-          initApp();
+          start();
         }
       });
     })();
