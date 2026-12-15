@@ -776,8 +776,8 @@
   }
 
   window.PHYSICS_BUNDLES.push({
-    id: "2204-ps07-collisions",
-    setCode: "ps07",
+    id: "2204-ps06-collisions",
+    setCode: "ps06",
     course: "Physics 2204",
     courseCode: "2204",
     unit: "Unit 2: Dynamics",
