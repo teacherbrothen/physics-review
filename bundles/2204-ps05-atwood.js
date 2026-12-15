@@ -662,7 +662,7 @@
     course: "Physics 2204",
     courseCode: "2204",
     unit: "Unit 2: Dynamics",
-    practiceSet: "PS 06: Atwood & Half-Atwood",
+    practiceSet: "PS 05: Atwood & Half-Atwood",
     topics: [
       { id: "atwood-machine", label: "Atwood Machine", targetCount: 2, generate: genAtwood },
       { id: "half-atwood-frictionless", label: "Half-Atwood (Frictionless)", targetCount: 2, generate: genHalfFrictionless },
