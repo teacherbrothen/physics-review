@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Physics Practice &amp; Review</title>
+  <title>Physics Practice &amp; Review </title>
   <style>
     * {
       box-sizing: border-box;
@@ -162,18 +162,7 @@
     window.PhysicsKit = { tex: (s) => s };
   </script>
 
-  <!-- Keep this list matching the bundles in review.html -->
-  <script src="bundles/test-map.js"></script>
-  <script src="bundles/2204-ps03-net-force.js"></script>
-  <script src="bundles/2204-ps04-friction.js"></script>
-  <script src="bundles/2204-ps04-oblique-forces.js"></script>
-  <script src="bundles/2204-ps04-elevators.js"></script>
-  <script src="bundles/2204-ps05-dynamics-conceptual.js"></script>
-  <script src="bundles/2204-ps06-atwood.js"></script>
-  <script src="bundles/2204-ps07-momentum.js"></script>
-  <script src="bundles/2204-ps07-collisions.js"></script>
-  <script src="bundles/3204-ps02-2d-collisions.js"></script>
-  <script src="bundles/3204-ps07-incline-systems.js"></script>
+
 
   <script>
     function getTestInfo(bundle) {
@@ -245,10 +234,47 @@
       sel.value = tests[tests.length - 1].code;
     }
 
-    window.onload = function () {
-      populateCourseDropdown("2204");
-      populateCourseDropdown("3204");
-    };
+  ;
+  </script>
+
+  <!-- Dev Cache-Buster: loads all bundles fresh on every refresh -->
+  <script>
+    (function () {
+      const bust = Date.now(); // Change to a fixed string like "1.0" when finished building
+      const bundleFiles = [
+        "bundles/test-map.js",
+        "bundles/2204-ps03-net-force.js",
+        "bundles/2204-ps04-friction.js",
+        "bundles/2204-ps04-oblique-forces.js",
+        "bundles/2204-ps04-elevators.js",
+        "bundles/2204-ps05-dynamics-conceptual.js",
+        "bundles/2204-ps06-atwood.js",
+        "bundles/2204-ps07-momentum.js",
+        "bundles/2204-ps07-collisions.js",
+        "bundles/3204-ps02-2d-collisions.js",
+        "bundles/3204-ps07-incline-systems.js"
+      ];
+
+      const loads = bundleFiles.map((src) => new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = `${src}?v=${bust}`;
+        s.async = false; // downloads in parallel, executes in exact array order
+        s.onload = resolve;
+        s.onerror = () => {
+          console.warn("Failed to load:", src);
+          resolve();
+        };
+        document.body.appendChild(s);
+      }));
+
+      Promise.all(loads).then(() => {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+          initApp();
+        }
+      });
+    })();
   </script>
 </body>
 </html>
