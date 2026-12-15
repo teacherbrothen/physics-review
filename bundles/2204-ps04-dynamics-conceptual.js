@@ -437,12 +437,12 @@
   }
 
   window.PHYSICS_BUNDLES.push({
-    id: "2204-ps05-dynamics-conceptual",
-    setCode: "ps05",
+    id: "2204-ps04-dynamics-conceptual",
+    setCode: "ps04",
     course: "Physics 2204",
     courseCode: "2204",
     unit: "Unit 2: Dynamics",
-    practiceSet: "PS 05: Dynamics Conceptual (MC)",
+    practiceSet: "PS 04: Dynamics Conceptual (MC)",
     topics: [
       { id: "mc-mass-inertia-2nd", label: "Mass, Weight, Inertia & 2nd Law", targetCount: 2, generate: (opts) => generateFromList(["mass_vs_weight", "inertia_mass_only", "newtons_second_scaling"], opts) },
       { id: "mc-net-force-motion", label: "Net Force & Constant/Slowing Motion", targetCount: 2, generate: (opts) => generateFromList(["uniform_motion_balanced", "opposing_forces_net", "slowing_down_net_force"], opts) },
