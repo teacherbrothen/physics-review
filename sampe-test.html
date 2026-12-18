@@ -1,0 +1,1581 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
+  <title>Physics Practice Test Generator</title>
+
+  <!-- KaTeX for vector physics typography -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.16.8/dist/katex.min.js"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body, button, select, input {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif;
+      color: #0f172a;
+    }
+
+    body {
+      background: #f1f5f9;
+      padding: 20px 16px 50px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+
+    .page-shell {
+      width: 100%;
+      max-width: 920px;
+    }
+
+    /* Screen-Only Controls */
+    .controls-card {
+      background: #fff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 14px 18px;
+      margin-bottom: 18px;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.06);
+    }
+
+    .controls-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .app-title {
+      font-size: 17px;
+      font-weight: 800;
+    }
+
+    .btn-ghost {
+      background: #fff;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-ghost:hover {
+      background: #f8fafc;
+      color: #0f172a;
+    }
+
+    .controls-grid {
+      border-top: 1px solid #e2e8f0;
+      padding-top: 11px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px 14px;
+    }
+
+    .ctrl-item {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: #334155;
+    }
+
+    .ctrl-select {
+      padding: 5px 9px;
+      font-size: 12.5px;
+      font-weight: 700;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      cursor: pointer;
+    }
+
+    .btn-action {
+      padding: 7px 14px;
+      font-size: 13px;
+      font-weight: 700;
+      border-radius: 6px;
+      cursor: pointer;
+      border: 1.5px solid #0f172a;
+      background: #fff;
+    }
+    .btn-action:hover {
+      background: #0f172a;
+      color: #fff;
+    }
+
+    .btn-pdf {
+      background: #0284c7;
+      border-color: #0284c7;
+      color: #fff;
+    }
+    .btn-pdf:hover {
+      background: #0369a1;
+      border-color: #0369a1;
+    }
+
+    .print-hint {
+      font-size: 11.5px;
+      color: #64748b;
+    }
+
+    .status-banner {
+      margin-top: 10px;
+      padding: 7px 11px;
+      border-radius: 5px;
+      background: #f0f9ff;
+      border: 1px solid #bae6fd;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    /* Printable Paper Sheet */
+    .paper-sheet {
+      background: #fff;
+      border: 1.5px solid #0f172a;
+      border-radius: 8px;
+      padding: 28px 32px;
+      box-shadow: 0 3px 12px rgba(0,0,0,0.06);
+    }
+
+    .exam-header {
+      border-bottom: 2px solid #0f172a;
+      padding-bottom: 12px;
+      margin-bottom: 18px;
+    }
+
+    .exam-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+
+    .exam-title {
+      font-size: 20px;
+      font-weight: 800;
+    }
+
+    .exam-sub {
+      font-size: 13px;
+      font-weight: 700;
+      color: #334155;
+    }
+
+    .student-meta-row {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 14px;
+      font-size: 13px;
+      font-weight: 600;
+      margin-bottom: 10px;
+    }
+
+    .blank-line {
+      display: inline-block;
+      border-bottom: 1.2px solid #0f172a;
+      min-width: 170px;
+      height: 15px;
+    }
+    .blank-line.short {
+      min-width: 85px;
+    }
+
+    .exam-instructions {
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 5px;
+      padding: 7px 11px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: #1e293b;
+    }
+
+    .section-banner {
+      background: #0f172a;
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 4px;
+      font-size: 13.5px;
+      font-weight: 800;
+      letter-spacing: 0.3px;
+      margin: 18px 0 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .section-banner.page-start {
+      page-break-before: always;
+      break-before: page;
+    }
+
+    /* MC Items */
+    .mc-item {
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 14px;
+      margin-bottom: 14px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+    .mc-item:last-child {
+      border-bottom: none;
+    }
+
+    .q-layout {
+      display: grid;
+      grid-template-columns: 1.25fr 0.75fr;
+      gap: 16px;
+      align-items: start;
+    }
+    .q-layout.no-diag {
+      grid-template-columns: 1fr;
+    }
+
+    @media (max-width: 680px) {
+      .q-layout {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .q-stem {
+      font-size: 14px;
+      line-height: 1.5;
+      margin-bottom: 9px;
+    }
+
+    .q-num {
+      font-weight: 800;
+      margin-right: 5px;
+    }
+
+    .q-tag-inline {
+      font-size: 11px;
+      font-weight: 700;
+      color: #475569;
+      margin-left: 6px;
+    }
+
+    .mc-choices {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 4px;
+      padding-left: 18px;
+      font-size: 13.5px;
+      line-height: 1.4;
+    }
+    .mc-choices.two-col {
+      grid-template-columns: 1fr 1fr;
+      gap: 5px 16px;
+    }
+
+    .mc-choice-line {
+      display: flex;
+      gap: 7px;
+      align-items: baseline;
+    }
+
+    .mc-letter {
+      font-weight: 800;
+      min-width: 24px;
+    }
+
+    .q-diag {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      border: 1px solid #e2e8f0;
+      border-radius: 5px;
+      padding: 6px;
+      background: #fff;
+    }
+    .q-diag svg {
+      max-width: 100%;
+      max-height: 165px;
+      height: auto;
+    }
+
+    /* Constructed Response Items */
+    .cr-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 13px 15px;
+      margin-bottom: 16px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .cr-meta-line {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 11.5px;
+      font-weight: 700;
+      color: #475569;
+      margin-bottom: 6px;
+    }
+
+    .workspace-box {
+      margin-top: 10px;
+      border: 1px dashed #94a3b8;
+      border-radius: 4px;
+      height: 195px;
+      padding: 8px 10px;
+      position: relative;
+      background: #fff;
+    }
+
+    .workspace-box.lined {
+      background-image: repeating-linear-gradient(
+        to bottom,
+        transparent 0px,
+        transparent 26px,
+        #cbd5e1 27px
+      );
+      background-position: 0 10px;
+    }
+
+    .workspace-label {
+      font-size: 10px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      color: #94a3b8;
+      background: #fff;
+      padding-right: 6px;
+    }
+
+    /* Answer Key & Worked Solutions */
+    .key-summary-grid {
+      display: grid;
+      grid-template-columns: 1fr 1.3fr;
+      gap: 14px;
+      margin-bottom: 18px;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    @media (max-width: 680px) {
+      .key-summary-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .key-box {
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      padding: 10px 12px;
+      background: #f8fafc;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .key-box-title {
+      font-size: 12px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+      border-bottom: 1px solid #cbd5e1;
+      padding-bottom: 4px;
+    }
+
+    .mc-key-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+    }
+    .mc-key-table td {
+      padding: 3px 6px;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .sol-item {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 13px 15px;
+      margin-bottom: 14px;
+      background: #fff;
+      break-inside: avoid;
+      page-break-inside: avoid;
+    }
+
+    .sol-item-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 6px;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 6px;
+      margin-bottom: 10px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+
+    .sol-correct-pill {
+      background: #dcfce7;
+      border: 1px solid #16a34a;
+      color: #166534;
+      padding: 2px 8px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 800;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+
+    .sol-prompt-recap {
+      font-size: 12.5px;
+      color: #475569;
+      margin-bottom: 10px;
+      line-height: 1.45;
+    }
+
+    /* Shared Bundle Solution Classes (matches review.html) */
+    .diagram-summary-row {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 14px;
+      margin-bottom: 12px;
+    }
+    .panel {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      padding: 10px;
+      background: #fff;
+      display: flex;
+      flex-direction: column;
+    }
+    .panel-label {
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 6px;
+      color: #475569;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12.5px;
+      line-height: 1.6;
+    }
+    .data-table td:first-child {
+      font-weight: 600;
+      width: 54%;
+      color: #475569;
+    }
+    .sign-conv-box {
+      margin-top: auto;
+      padding: 6px 9px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .part-heading {
+      font-size: 12.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+      color: #0f172a;
+      margin-bottom: 8px;
+    }
+    .part-heading .katex {
+      text-transform: none;
+    }
+    .step-box {
+      margin-bottom: 10px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .math-callout {
+      padding: 7px 12px;
+      margin: 5px 0 7px 0;
+      background: #fafafa;
+      border-left: 3px solid #0f172a;
+      font-size: 13px;
+      -webkit-print-color-adjust: exact;
+      print-color-adjust: exact;
+    }
+    .math-line {
+      display: block;
+      margin-bottom: 3px;
+    }
+    .math-gap {
+      margin-top: 6px;
+      display: block;
+    }
+    .final-box {
+      margin-top: 8px;
+      padding: 8px 12px;
+      border: 1.5px solid #0f172a;
+      border-radius: 4px;
+      background: #fff;
+      font-size: 13.5px;
+      font-weight: bold;
+      text-align: center;
+    }
+    .extension-divider {
+      margin-top: 14px;
+      padding-top: 12px;
+      border-top: 1.5px dashed #94a3b8;
+    }
+    .gather-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      margin-bottom: 6px;
+    }
+    .gather-table th, .gather-table td {
+      border: 1px solid #94a3b8;
+      padding: 4px 6px;
+      text-align: center;
+    }
+    .gather-table th {
+      background: #f1f5f9;
+      font-weight: 700;
+    }
+    .gather-table td:first-child {
+      text-align: left;
+      font-weight: 600;
+      background: #f8fafc;
+    }
+    .gather-meta {
+      margin-top: auto;
+      padding-top: 6px;
+      border-top: 1px solid #e2e8f0;
+      font-size: 11.5px;
+      line-height: 1.5;
+    }
+    .kin-strip {
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+      padding: 5px 9px;
+      background: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      margin: 5px 0 7px 0;
+      font-size: 12.5px;
+      font-weight: 600;
+    }
+
+    /* Print Styles */
+    @page {
+      size: letter;
+      margin: 0.55in 0.6in;
+    }
+
+    @media print {
+      body {
+        background: #fff;
+        padding: 0;
+      }
+      .no-print {
+        display: none !important;
+      }
+      .page-shell {
+        max-width: 100%;
+      }
+      .paper-sheet {
+        border: none;
+        border-radius: 0;
+        padding: 0;
+        box-shadow: none;
+      }
+      .diagram-summary-row {
+        grid-template-columns: 1.15fr 0.85fr !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="page-shell">
+    <!-- Top Controls (Hidden when printing/downloading PDF) -->
+    <div class="controls-card no-print">
+      <div class="controls-top">
+        <div class="nav-group">
+          <a href="index.html" class="btn-ghost">← Courses</a>
+          <a href="review.html" id="back-review-link" class="btn-ghost">← Practice Review</a>
+          <span class="app-title">Practice Test Generator</span>
+        </div>
+        <div class="nav-group">
+          <button class="btn-action" onclick="generateTest()">🎲 New Practice Test</button>
+          <button class="btn-action btn-pdf" onclick="window.print()">🖨️ Download / Print PDF</button>
+        </div>
+      </div>
+
+      <div class="controls-grid">
+        <label class="ctrl-item">
+          Course:
+          <select id="course-select" class="ctrl-select" onchange="onCourseChange(this.value)"></select>
+        </label>
+
+        <label class="ctrl-item">
+          Test:
+          <select id="test-select" class="ctrl-select" onchange="onTestChange(this.value)"></select>
+        </label>
+
+        <label class="ctrl-item">
+          MC Mix (10 Qs):
+          <select id="mc-mix-select" class="ctrl-select" onchange="generateTest()">
+            <option value="5-5" selected>5 Conceptual + 5 Calc</option>
+            <option value="6-4">6 Conceptual + 4 Calc</option>
+            <option value="10-0">All Conceptual (if available)</option>
+            <option value="0-10">All 1-Step Calculation</option>
+          </select>
+        </label>
+
+        <label class="ctrl-item">
+          CR Workspace:
+          <select id="workspace-select" class="ctrl-select" onchange="updateWorkspaceStyle()">
+            <option value="lined" selected>Lined</option>
+            <option value="blank">Blank Box</option>
+          </select>
+        </label>
+
+        <label class="ctrl-item" style="cursor:pointer;">
+          <input type="checkbox" id="chk-include-key" checked onchange="toggleKeyVisibility()">
+          Include Key &amp; Solutions
+        </label>
+
+        <span class="print-hint">Tip: Click <strong>Download / Print PDF</strong> and select <strong>Save as PDF</strong>.</span>
+      </div>
+
+      <div class="status-banner" id="status-banner">Loading test bundles...</div>
+    </div>
+
+    <!-- Printable Practice Test + Key -->
+    <div class="paper-sheet" id="paper-sheet">
+      <div style="padding: 30px; text-align: center; color: #64748b;">Loading practice test...</div>
+    </div>
+  </div>
+
+  <!-- Shared PhysicsKit (matches review.html) -->
+  <script>
+    window.PHYSICS_BUNDLES = [];
+
+    window.PhysicsKit = {
+      tex(mathStr) {
+        return katex.renderToString(mathStr, { throwOnError: false });
+      },
+      formatSigFigs(val, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const prec = Number(val).toPrecision(sigFigs);
+        if (prec.includes("e")) {
+          const parts = prec.split("e");
+          const mantissa = parts[0];
+          const exponent = parseInt(parts[1], 10);
+          const superDigits = { "-": "⁻", "0": "⁰", "1": "¹", "2": "²", "3": "³", "4": "⁴", "5": "⁵", "6": "⁶", "7": "⁷", "8": "⁸", "9": "⁹" };
+          const expStr = String(exponent).split("").map(c => superDigits[c] || c).join("");
+          return `${mantissa} × 10${expStr}`;
+        }
+        return prec;
+      },
+      texSigFigs(val, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const prec = Number(val).toPrecision(sigFigs);
+        if (prec.includes("e")) {
+          const parts = prec.split("e");
+          return `${parts[0]} \\times 10^{${parseInt(parts[1], 10)}}`;
+        }
+        return prec;
+      },
+      fmtMid(val) {
+        if (Math.abs(val) < 1e-12) return "0";
+        const abs = Math.abs(val);
+        if (abs >= 1000) return val.toFixed(1);
+        if (abs >= 100) return val.toFixed(2);
+        if (abs >= 10) return val.toFixed(3);
+        return val.toFixed(4);
+      },
+      randBetween(min, max) {
+        return min + Math.random() * (max - min);
+      },
+      pickRand(arr) {
+        return arr[Math.floor(Math.random() * arr.length)];
+      },
+      getDirWords(dirPair) {
+        if (dirPair === "EW") return { pos: "[E]", neg: "[W]" };
+        if (dirPair === "NS") return { pos: "[N]", neg: "[S]" };
+        return { pos: "[Right]", neg: "[Left]" };
+      },
+      dirTag(val, dirPair) {
+        const w = this.getDirWords(dirPair);
+        return (val >= 0) ? w.pos : w.neg;
+      },
+      formatSignedVec(val, unit, dirPair, sigFigs = 3) {
+        if (Math.abs(val) < 1e-12) return `0 ${unit}`;
+        return `${this.formatSigFigs(Math.abs(val), sigFigs)} ${unit} ${this.dirTag(val, dirPair)}`;
+      },
+      parseStudentNum(str) {
+        if (!str) return NaN;
+        let s = String(str).trim();
+        const superMap = { '⁰': '0', '¹': '1', '²': '2', '³': '3', '⁴': '4', '⁵': '5', '⁶': '6', '⁷': '7', '⁸': '8', '⁹': '9', '⁻': '-' };
+        s = s.replace(/[⁰¹²³⁴⁵⁶⁷⁸⁹⁻]/g, c => superMap[c] || c);
+        s = s.replace(/,/g, "");
+        s = s.replace(/(\d)\s+(\d{3})\b/g, "$1$2");
+        s = s.replace(/\s*[×xX*]\s*10\^?([+-]?\d+)/, "e$1");
+        return parseFloat(s);
+      },
+      smartExamSort(arr) {
+        const numRegex = /^\s*([+-]?\d+(?:\.\d+)?(?:\s*[×xX*]\s*10[⁻⁰¹²³⁴⁵⁶⁷⁸⁹+-]*)?)/;
+        const allNumeric = arr.every(o => numRegex.test(o.text));
+        if (allNumeric) {
+          return [...arr].sort((a, b) => {
+            const na = window.PhysicsKit.parseStudentNum(a.text.match(numRegex)[1]);
+            const nb = window.PhysicsKit.parseStudentNum(b.text.match(numRegex)[1]);
+            if (!isNaN(na) && !isNaN(nb) && na !== nb) return na - nb;
+            return a.text.trim().localeCompare(b.text.trim(), undefined, { sensitivity: "base" });
+          });
+        }
+        return [...arr].sort((a, b) =>
+          a.text.trim().localeCompare(b.text.trim(), undefined, { sensitivity: "base" })
+        );
+      }
+    };
+  </script>
+
+  <!-- Practice Test Assembly & Calculation-MC Distractor Engine -->
+  <script>
+    const state = {
+      courseCode: "3204",
+      testCode: "test4",
+      testData: null
+    };
+
+    function getBundleMap(bundle) {
+      return (window.PHYSICS_TEST_MAP && window.PHYSICS_TEST_MAP[bundle.id]) || null;
+    }
+
+    function isBundleMC(bundle) {
+      const ov = getBundleMap(bundle);
+      return Boolean((ov && ov.isMC) || bundle.isMC);
+    }
+
+    function isTopicMC(bundle, topic) {
+      return Boolean(topic.isMC || isBundleMC(bundle));
+    }
+
+    function getTestInfo(bundle) {
+      const ov = getBundleMap(bundle);
+      if (ov && ov.testCode && ov.testLabel) {
+        return {
+          code: ov.testCode.toLowerCase(),
+          num: parseInt(ov.testCode.replace(/\D/g, ""), 10) || 99,
+          label: ov.testLabel
+        };
+      }
+      if (bundle.testCode && bundle.testLabel) {
+        return {
+          code: bundle.testCode.toLowerCase(),
+          num: parseInt(bundle.testCode.replace(/\D/g, ""), 10) || 99,
+          label: bundle.testLabel
+        };
+      }
+      const m = (bundle.setCode || "").match(/(\d+)/);
+      if (m) {
+        const psNum = parseInt(m[1], 10);
+        const testNum = Math.ceil(psNum / 2);
+        const psA = String(testNum * 2 - 1).padStart(2, "0");
+        const psB = String(testNum * 2).padStart(2, "0");
+        return {
+          code: `test${testNum}`,
+          num: testNum,
+          label: `Test ${testNum} (PS ${psA} & PS ${psB})`
+        };
+      }
+      return { code: "other", num: 99, label: bundle.unit || "Practice" };
+    }
+
+    function getCourseBundles(courseCode) {
+      return window.PHYSICS_BUNDLES.filter(b => b.courseCode === courseCode);
+    }
+
+    function getAvailableTests(courseCode) {
+      const map = new Map();
+      getCourseBundles(courseCode).forEach(b => {
+        const info = getTestInfo(b);
+        if (!map.has(info.code)) {
+          map.set(info.code, { ...info, bundles: [] });
+        }
+        map.get(info.code).bundles.push(b);
+      });
+      return [...map.values()].sort((a, b) => a.num - b.num);
+    }
+
+    function getScopeBundles() {
+      const all = getCourseBundles(state.courseCode);
+      if (state.testCode === "ALL") return all;
+      return all.filter(b => getTestInfo(b).code === state.testCode);
+    }
+
+    function shuffle(arr) {
+      const copy = [...arr];
+      for (let i = copy.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [copy[i], copy[j]] = [copy[j], copy[i]];
+      }
+      return copy;
+    }
+
+    function stripHtml(html) {
+      const d = document.createElement("div");
+      d.innerHTML = html || "";
+      return (d.textContent || d.innerText || "").replace(/\s+/g, " ").trim();
+    }
+
+    function normPromptKey(promptHtml) {
+      return stripHtml(promptHtml).toLowerCase().replace(/[^a-z0-9]+/g, " ").trim();
+    }
+
+    function formatChoiceStr(val, sf, unit, dir) {
+      const numStr = PhysicsKit.formatSigFigs(val, sf);
+      const u = (unit || "").trim();
+      const d = (dir || "").trim();
+      return [numStr, u, d].filter(Boolean).join(" ");
+    }
+
+    function pickOppositeDir(expectedDir, dirOptions) {
+      if (!dirOptions || dirOptions.length < 2) return "";
+      const oppPairs = {
+        "[Left]": "[Right]", "[Right]": "[Left]",
+        "[Up]": "[Down]", "[Down]": "[Up]",
+        "[N]": "[S]", "[S]": "[N]",
+        "[E]": "[W]", "[W]": "[E]",
+        "[CW]": "[CCW]", "[CCW]": "[CW]",
+        "CW": "CCW", "CCW": "CW"
+      };
+      if (oppPairs[expectedDir] && dirOptions.includes(oppPairs[expectedDir])) {
+        return oppPairs[expectedDir];
+      }
+      if (expectedDir.includes(" of ")) {
+        const flipped = expectedDir
+          .replace(/\bN\b/, "__S__").replace(/\bS\b/, "N").replace("__S__", "S")
+          .replace(/\bE\b/, "__W__").replace(/\bW\b/, "E").replace("__W__", "W");
+        if (flipped !== expectedDir && dirOptions.includes(flipped)) return flipped;
+      }
+      const others = dirOptions.filter(d => d !== expectedDir);
+      return others[0] || "";
+    }
+
+    function extractPromptNumbers(promptHtml) {
+      const text = stripHtml(promptHtml);
+      const angles = [];
+      const nums = [];
+      let m;
+      const angRe = /(\d+(?:\.\d+)?)\s*°/g;
+      while ((m = angRe.exec(text)) !== null) angles.push(parseFloat(m[1]));
+
+      const clean = text.replace(/(\d+(?:\.\d+)?)\s*°/g, " ");
+      const numRe = /\b(\d+(?:\.\d+)?)\b/g;
+      while ((m = numRe.exec(clean)) !== null) {
+        const v = parseFloat(m[1]);
+        if (isFinite(v) && v > 0) nums.push(v);
+      }
+      return { angles, nums };
+    }
+
+    function generatePlausibleWrongMagnitudes(prob, tgt, countNeeded) {
+      const sf = tgt.sigFigs || prob.sigFigs || 3;
+      const trueMag = Math.abs(tgt.expected);
+      const trueStr = PhysicsKit.formatSigFigs(trueMag, sf);
+      const { angles, nums } = extractPromptNumbers(prob.prompt);
+
+      const candidates = [];
+      function pushCand(v, reason, priority = 2) {
+        if (!isFinite(v) || v <= 0) return;
+        // Keep distractors within a realistic order of magnitude
+        if (trueMag > 0 && (v < trueMag * 0.08 || v > trueMag * 12)) return;
+        const s = PhysicsKit.formatSigFigs(v, sf);
+        if (s === trueStr || s === "0") return;
+        if (!candidates.some(c => c.str === s)) {
+          candidates.push({ val: v, str: s, reason, priority });
+        }
+      }
+
+      // 1. Prompt arithmetic & trig-swap candidates (and test against prob.diagnose!)
+      const rawTests = [];
+      for (const ang of angles) {
+        const rad = (ang * Math.PI) / 180;
+        const s = Math.sin(rad), c = Math.cos(rad);
+        if (s > 0.05 && c > 0.05) {
+          rawTests.push({ v: trueMag * (c / s), r: "Swapped sin θ and cos θ." });
+          rawTests.push({ v: trueMag * (s / c), r: "Swapped sin θ and cos θ." });
+          rawTests.push({ v: trueMag / s, r: "Omitted or inverted the sin θ factor." });
+          rawTests.push({ v: trueMag / c, r: "Omitted or inverted the cos θ factor." });
+          rawTests.push({ v: trueMag * s, r: "Applied an extra sin θ factor." });
+          rawTests.push({ v: trueMag * c, r: "Applied an extra cos θ factor." });
+        }
+      }
+
+      if (nums.length >= 2) {
+        for (let i = 0; i < Math.min(nums.length, 4); i++) {
+          for (let j = i + 1; j < Math.min(nums.length, 4); j++) {
+            const a = nums[i], b = nums[j];
+            rawTests.push({ v: a + b, r: "Added values without accounting for opposing signs/geometry." });
+            rawTests.push({ v: Math.abs(a - b), r: "Subtracted values directly." });
+            rawTests.push({ v: a * b, r: "Multiplied instead of dividing (or missed g / trig)." });
+            rawTests.push({ v: a / b, r: "Divided the quantities in reverse or skipped a step." });
+            rawTests.push({ v: b / a, r: "Inverted the ratio." });
+          }
+        }
+      }
+
+      rawTests.push({ v: trueMag * 9.81, r: "Multiplied by g = 9.81 m/s² unnecessarily (or confused mass with weight)." });
+      rawTests.push({ v: trueMag / 9.81, r: "Divided by g = 9.81 m/s² unnecessarily (or confused weight with mass)." });
+      rawTests.push({ v: trueMag * 2, r: "Off by a factor of 2 (e.g., midpoint/lever-arm or two-mass error)." });
+      rawTests.push({ v: trueMag * 0.5, r: "Off by a factor of 1/2." });
+
+      for (const item of rawTests) {
+        let diagMsg = null;
+        if (prob.diagnose) {
+          try {
+            diagMsg = prob.diagnose({
+              [tgt.id]: { val: item.v, dir: tgt.expectedDir || "", raw: String(item.v) }
+            });
+          } catch (e) {}
+        }
+        if (diagMsg) {
+          pushCand(item.v, stripHtml(diagMsg), 1);
+        } else {
+          pushCand(item.v, item.r, 2);
+        }
+      }
+
+      // 2. Fallback clean multipliers if needed
+      const fallbacks = [1.5, 0.75, 1.25, 0.67, 2.5, 0.4, 3.0, 0.33];
+      for (const mult of fallbacks) {
+        if (candidates.length >= countNeeded + 2) break;
+        pushCand(trueMag * mult, "Calculation or formula error.", 3);
+      }
+
+      candidates.sort((a, b) => a.priority - b.priority);
+      return candidates.slice(0, countNeeded);
+    }
+
+    // Convert a 1-target numeric problem into a 4-option Calculation MC problem
+    function convertNumericToCalcMC(bundle, topic, prob) {
+      if (!prob || prob.type !== "numeric" || !prob.targets || prob.targets.length !== 1) return null;
+      const tgt = prob.targets[0];
+      const sf = tgt.sigFigs || prob.sigFigs || 3;
+      const trueMag = Math.abs(tgt.expected);
+      if (!isFinite(trueMag) || trueMag === 0) return null;
+
+      let rawOptions = [];
+
+      if (tgt.hasDirection && tgt.dirOptions && tgt.dirOptions.length >= 2) {
+        const oppDir = pickOppositeDir(tgt.expectedDir, tgt.dirOptions);
+        const wrongMags = generatePlausibleWrongMagnitudes(prob, tgt, 1);
+        if (!oppDir || wrongMags.length < 1) return null;
+
+        const wrongMag = wrongMags[0];
+        rawOptions = [
+          { text: formatChoiceStr(trueMag, sf, tgt.unit, tgt.expectedDir), isCorrect: true, feedback: "Correct magnitude and direction." },
+          { text: formatChoiceStr(trueMag, sf, tgt.unit, oppDir), isCorrect: false, feedback: "Right magnitude, but check the direction!" },
+          { text: formatChoiceStr(wrongMag.val, sf, tgt.unit, tgt.expectedDir), isCorrect: false, feedback: wrongMag.reason },
+          { text: formatChoiceStr(wrongMag.val, sf, tgt.unit, oppDir), isCorrect: false, feedback: `${wrongMag.reason} Also check the direction.` }
+        ];
+      } else {
+        const useSigned = !tgt.hasDirection && tgt.expected < 0;
+        const sign = useSigned ? -1 : 1;
+        const wrongMags = generatePlausibleWrongMagnitudes(prob, tgt, 3);
+        if (wrongMags.length < 3) return null;
+
+        rawOptions = [
+          { text: formatChoiceStr(sign * trueMag, sf, tgt.unit, ""), isCorrect: true, feedback: "Correct value." },
+          ...wrongMags.map(w => ({
+            text: formatChoiceStr(sign * w.val, sf, tgt.unit, ""),
+            isCorrect: false,
+            feedback: w.reason
+          }))
+        ];
+      }
+
+      // Ensure 4 distinct text choices
+      const uniqueTexts = new Set(rawOptions.map(o => o.text));
+      if (uniqueTexts.size < 4) return null;
+
+      const letters = ["A", "B", "C", "D"];
+      const options = PhysicsKit.smartExamSort(rawOptions).map((o, idx) => ({
+        letter: letters[idx],
+        text: o.text,
+        isCorrect: o.isCorrect,
+        feedback: o.feedback
+      }));
+
+      return {
+        type: "mc",
+        mcKind: "calc",
+        bundle,
+        topic,
+        sigFigs: sf,
+        prompt: `${prob.prompt} <span class="q-tag-inline">(${sf} sig figs)</span>`,
+        rawPrompt: prob.prompt,
+        svgQuestion: prob.svgQuestion,
+        options,
+        solutionHtml: prob.solutionHtml
+      };
+    }
+
+    function countStepBoxes(html) {
+      return ((html || "").match(/class="step-box"/g) || []).length;
+    }
+
+    function buildPracticeTest() {
+      const scopeBundles = getScopeBundles();
+      const mcBundles = scopeBundles.filter(b => isBundleMC(b));
+      const numBundles = scopeBundles.filter(b => !isBundleMC(b));
+
+      const [wantConcept, wantCalc] = document.getElementById("mc-mix-select").value.split("-").map(Number);
+
+      const usedPromptKeys = new Set();
+      const conceptualList = [];
+      const calcMcList = [];
+
+      // 1. Gather Conceptual MC items (distinct topics first)
+      const mcTopicPool = [];
+      mcBundles.forEach(b => {
+        b.topics.forEach(t => mcTopicPool.push({ bundle: b, topic: t }));
+      });
+
+      const shuffledMcPool = shuffle(mcTopicPool);
+      for (const item of shuffledMcPool) {
+        if (conceptualList.length >= wantConcept) break;
+        const prob = item.topic.generate({});
+        const key = normPromptKey(prob.prompt);
+        if (!usedPromptKeys.has(key)) {
+          usedPromptKeys.add(key);
+          conceptualList.push({
+            ...prob,
+            mcKind: "conceptual",
+            bundle: item.bundle,
+            topic: item.topic
+          });
+        }
+      }
+
+      // If we still need more conceptual MC and wantConcept > unique topics, sample fresh variations
+      let safety = 0;
+      while (conceptualList.length < wantConcept && mcTopicPool.length > 0 && safety < 40) {
+        safety++;
+        const item = PhysicsKit.pickRand(mcTopicPool);
+        const prob = item.topic.generate({});
+        const key = normPromptKey(prob.prompt);
+        if (!usedPromptKeys.has(key)) {
+          usedPromptKeys.add(key);
+          conceptualList.push({
+            ...prob,
+            mcKind: "conceptual",
+            bundle: item.bundle,
+            topic: item.topic
+          });
+        }
+      }
+
+      // 2. Profile Numeric Topics for 1-Step Calc MC vs Multi-Step Constructed Response
+      const calcMcCandidates = [];
+      const crCandidates = [];
+
+      numBundles.forEach(b => {
+        b.topics.forEach(t => {
+          const sample = t.generate({});
+          const targetCount = (sample.targets && sample.targets.length) || 1;
+          const steps = countStepBoxes(sample.solutionHtml);
+          const entry = { bundle: b, topic: t, targetCount, steps };
+
+          if (targetCount === 1) {
+            calcMcCandidates.push(entry);
+          }
+          crCandidates.push(entry);
+        });
+      });
+
+      // Prefer simplest (fewest steps) for 1-step calculation MC
+      calcMcCandidates.sort((a, b) => a.steps - b.steps || Math.random() - 0.5);
+
+      const totalMcNeeded = 10;
+      const calcNeeded = Math.max(wantCalc, totalMcNeeded - conceptualList.length);
+      const usedCalcTopics = new Set();
+
+      // Pass 1: unique 1-target numeric topics
+      for (const entry of calcMcCandidates) {
+        if (calcMcList.length >= calcNeeded) break;
+        for (let attempt = 0; attempt < 3; attempt++) {
+          const prob = entry.topic.generate({});
+          const key = normPromptKey(prob.prompt);
+          if (usedPromptKeys.has(key)) continue;
+          const mcProb = convertNumericToCalcMC(entry.bundle, entry.topic, prob);
+          if (mcProb) {
+            usedPromptKeys.add(key);
+            usedCalcTopics.add(`${entry.bundle.id}::${entry.topic.id}`);
+            calcMcList.push(mcProb);
+            break;
+          }
+        }
+      }
+
+      // Pass 2: allow additional variations from 1-target topics if we still need MC items
+      safety = 0;
+      while (calcMcList.length < calcNeeded && calcMcCandidates.length > 0 && safety < 45) {
+        safety++;
+        const idx = safety % calcMcCandidates.length;
+        const entry = calcMcCandidates[idx];
+        const prob = entry.topic.generate({});
+        const key = normPromptKey(prob.prompt);
+        if (usedPromptKeys.has(key)) continue;
+        const mcProb = convertNumericToCalcMC(entry.bundle, entry.topic, prob);
+        if (mcProb) {
+          usedPromptKeys.add(key);
+          calcMcList.push(mcProb);
+        }
+      }
+
+      // Pass 3: if still under 10 MC (e.g. "All Conceptual" selected on a test with < 10 MC topics), top up from conceptual pool
+      safety = 0;
+      while (conceptualList.length + calcMcList.length < totalMcNeeded && mcTopicPool.length > 0 && safety < 40) {
+        safety++;
+        const item = PhysicsKit.pickRand(mcTopicPool);
+        const prob = item.topic.generate({});
+        const key = normPromptKey(prob.prompt);
+        if (!usedPromptKeys.has(key)) {
+          usedPromptKeys.add(key);
+          conceptualList.push({
+            ...prob,
+            mcKind: "conceptual",
+            bundle: item.bundle,
+            topic: item.topic
+          });
+        }
+      }
+
+      const mcQuestions = shuffle([...conceptualList, ...calcMcList]).slice(0, totalMcNeeded);
+
+      // 3. Gather 5 Constructed Response Questions (round-robin across numeric bundles, preferring multi-step/multi-target)
+      const crQuestions = [];
+      const crByBundle = new Map();
+      numBundles.forEach(b => {
+        const list = crCandidates
+          .filter(c => c.bundle.id === b.id)
+          .sort((a, bItem) => {
+            const aUsed = usedCalcTopics.has(`${a.bundle.id}::${a.topic.id}`) ? 1 : 0;
+            const bUsed = usedCalcTopics.has(`${bItem.bundle.id}::${bItem.topic.id}`) ? 1 : 0;
+            if (aUsed !== bUsed) return aUsed - bUsed; // prefer topics not already used in Calc MC
+            if (bItem.targetCount !== a.targetCount) return bItem.targetCount - a.targetCount;
+            if (bItem.steps !== a.steps) return bItem.steps - a.steps;
+            return Math.random() - 0.5;
+          });
+        crByBundle.set(b.id, list);
+      });
+
+      const bundleIds = shuffle([...crByBundle.keys()]);
+      let rrIdx = 0;
+      let roundsWithoutAdd = 0;
+      const usedCrTopics = new Set();
+
+      while (crQuestions.length < 5 && bundleIds.length > 0 && roundsWithoutAdd < bundleIds.length * 4) {
+        const bId = bundleIds[rrIdx % bundleIds.length];
+        rrIdx++;
+        const list = crByBundle.get(bId) || [];
+        const pickEntry = list.find(e => !usedCrTopics.has(`${e.bundle.id}::${e.topic.id}`)) || list[0];
+
+        if (!pickEntry) {
+          roundsWithoutAdd++;
+          continue;
+        }
+
+        const prob = pickEntry.topic.generate({});
+        const key = normPromptKey(prob.prompt);
+        if (usedPromptKeys.has(key)) {
+          roundsWithoutAdd++;
+          continue;
+        }
+
+        usedPromptKeys.add(key);
+        usedCrTopics.add(`${pickEntry.bundle.id}::${pickEntry.topic.id}`);
+        crQuestions.push({
+          ...prob,
+          bundle: pickEntry.bundle,
+          topic: pickEntry.topic
+        });
+        roundsWithoutAdd = 0;
+      }
+
+      return {
+        mcQuestions,
+        crQuestions,
+        conceptualCount: mcQuestions.filter(q => q.mcKind === "conceptual").length,
+        calcMcCount: mcQuestions.filter(q => q.mcKind === "calc").length
+      };
+    }
+
+    function formatCrSummaryAnswer(prob) {
+      if (!prob.targets || prob.targets.length === 0) return "";
+      const sf = prob.sigFigs || 3;
+      return prob.targets.map(tgt => {
+        const valStr = PhysicsKit.formatSigFigs(tgt.hasDirection ? Math.abs(tgt.expected) : tgt.expected, tgt.sigFigs || sf);
+        const dir = tgt.hasDirection ? ` ${tgt.expectedDir}` : "";
+        const u = tgt.unit ? ` ${tgt.unit}` : "";
+        return `<strong>${tgt.label}:</strong> ${valStr}${u}${dir}`;
+      }).join(" &nbsp;|&nbsp; ");
+    }
+
+    function renderPracticeTest() {
+      const sheet = document.getElementById("paper-sheet");
+      const data = state.testData;
+      if (!data) return;
+
+      const courseObj = window.PHYSICS_BUNDLES.find(b => b.courseCode === state.courseCode);
+      const courseName = courseObj ? courseObj.course : `Physics ${state.courseCode}`;
+      const tests = getAvailableTests(state.courseCode);
+      const testObj = tests.find(t => t.code === state.testCode);
+      const testName = state.testCode === "ALL" ? "All Tests (Exam Review)" : (testObj ? testObj.label : "Practice Test");
+
+      const workspaceMode = document.getElementById("workspace-select").value;
+      const includeKey = document.getElementById("chk-include-key").checked;
+
+      const mcTotal = data.mcQuestions.length;
+      const crTotal = data.crQuestions.length;
+      const totalMarks = mcTotal + crTotal * 3;
+
+      document.getElementById("status-banner").innerHTML =
+        `Generated <strong>${mcTotal} MC</strong> (${data.conceptualCount} Conceptual + ${data.calcMcCount} Calculation) + <strong>${crTotal} Constructed Response</strong> questions for <strong>${courseName} — ${testName}</strong>.`;
+
+      let html = `
+        <div class="exam-header">
+          <div class="exam-title-row">
+            <div class="exam-title">${courseName} — Practice Test</div>
+            <div class="exam-sub">${testName}</div>
+          </div>
+          <div class="student-meta-row">
+            <span>Name: <span class="blank-line"></span></span>
+            <span>Date: <span class="blank-line short"></span></span>
+            <span>Score: <span class="blank-line short"></span> / ${totalMarks}</span>
+          </div>
+          <div class="exam-instructions">
+            <strong>Instructions:</strong> Use ${PhysicsKit.tex("g = 9.81\\text{ N/kg}")}. For Part II Constructed Response questions, show a complete free-body or vector diagram, state your equations, and round final answers to the indicated number of significant figures with units and direction where applicable.
+          </div>
+        </div>
+      `;
+
+      // Part I: Multiple Choice
+      html += `
+        <div class="section-banner">
+          <span>Part I: Multiple Choice (${mcTotal} Questions)</span>
+          <span>${mcTotal} marks</span>
+        </div>
+      `;
+
+      if (mcTotal === 0) {
+        html += `<p style="color:#64748b; padding:12px 0;">No multiple choice or single-target calculation topics found for this test yet.</p>`;
+      } else {
+        data.mcQuestions.forEach((q, idx) => {
+          const num = idx + 1;
+          const allShort = q.options.every(o => o.text.length <= 28);
+          html += `
+            <div class="mc-item">
+              <div class="q-layout ${q.svgQuestion ? "" : "no-diag"}">
+                <div>
+                  <div class="q-stem"><span class="q-num">${num}.</span>${q.prompt}</div>
+                  <div class="mc-choices ${allShort ? "two-col" : ""}">
+                    ${q.options.map(o => `
+                      <div class="mc-choice-line">
+                        <span class="mc-letter">(${o.letter})</span>
+                        <span>${o.text}</span>
+                      </div>
+                    `).join("")}
+                  </div>
+                </div>
+                ${q.svgQuestion ? `<div class="q-diag">${q.svgQuestion}</div>` : ""}
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // Part II: Constructed Response
+      html += `
+        <div class="section-banner page-start">
+          <span>Part II: Constructed Response (${crTotal} Questions)</span>
+          <span>${crTotal * 3} marks</span>
+        </div>
+      `;
+
+      if (crTotal === 0) {
+        html += `<p style="color:#64748b; padding:12px 0;">No constructed response bundles found for this test yet.</p>`;
+      } else {
+        data.crQuestions.forEach((q, idx) => {
+          const num = mcTotal + idx + 1;
+          const sf = q.sigFigs || 3;
+          html += `
+            <div class="cr-item">
+              <div class="cr-meta-line">
+                <span>Question ${num} • ${q.topic.label}</span>
+                <span>[3 marks • Round to ${sf} sig figs]</span>
+              </div>
+              <div class="q-layout ${q.svgQuestion ? "" : "no-diag"}">
+                <div class="q-stem" style="margin-bottom:0;"><span class="q-num">${num}.</span>${q.prompt}</div>
+                ${q.svgQuestion ? `<div class="q-diag">${q.svgQuestion}</div>` : ""}
+              </div>
+              <div class="workspace-box ${workspaceMode === "lined" ? "lined" : ""}">
+                <span class="workspace-label">Workspace</span>
+              </div>
+            </div>
+          `;
+        });
+      }
+
+      // Answer Key & Complete Worked Solutions
+      if (includeKey) {
+        html += `
+          <div class="section-banner page-start">
+            <span>Answer Key &amp; Complete Worked Solutions</span>
+            <span>${courseName} • ${testName}</span>
+          </div>
+
+          <div class="key-summary-grid">
+            <div class="key-box">
+              <div class="key-box-title">Part I — Multiple Choice Key</div>
+              <table class="mc-key-table">
+                ${data.mcQuestions.map((q, idx) => {
+                  const corr = q.options.find(o => o.isCorrect);
+                  const kindLbl = q.mcKind === "conceptual" ? "Concept" : "1-Step Calc";
+                  return `<tr>
+                    <td><strong>${idx + 1}.</strong> (${corr ? corr.letter : "?"})</td>
+                    <td style="color:#475569; font-size:11.5px;">${kindLbl}</td>
+                    <td style="font-size:11.5px;">${corr ? corr.text.slice(0, 38) + (corr.text.length > 38 ? "…" : "") : ""}</td>
+                  </tr>`;
+                }).join("")}
+              </table>
+            </div>
+
+            <div class="key-box">
+              <div class="key-box-title">Part II — Constructed Response Summary</div>
+              <table class="mc-key-table">
+                ${data.crQuestions.map((q, idx) => `
+                  <tr>
+                    <td style="vertical-align:top; width:36px;"><strong>${mcTotal + idx + 1}.</strong></td>
+                    <td>${formatCrSummaryAnswer(q)}</td>
+                  </tr>
+                `).join("")}
+              </table>
+            </div>
+          </div>
+        `;
+
+        // Part I Worked Solutions
+        if (mcTotal > 0) {
+          html += `<div class="part-heading" style="margin: 14px 0 10px; font-size:14px;">Part I — Multiple Choice Worked Solutions</div>`;
+          data.mcQuestions.forEach((q, idx) => {
+            const corr = q.options.find(o => o.isCorrect);
+            const num = idx + 1;
+            html += `
+              <div class="sol-item">
+                <div class="sol-item-head">
+                  <span>Question ${num} (${q.mcKind === "conceptual" ? "Conceptual" : "1-Step Calculation"})</span>
+                  <span class="sol-correct-pill">Key: (${corr ? corr.letter : "?"}) ${corr ? corr.text : ""}</span>
+                </div>
+                <div class="sol-prompt-recap">${q.prompt}</div>
+                ${q.solutionHtml || ""}
+              </div>
+            `;
+          });
+        }
+
+        // Part II Worked Solutions
+        if (crTotal > 0) {
+          html += `<div class="part-heading" style="margin: 18px 0 10px; font-size:14px; page-break-before: always; break-before: page;">Part II — Constructed Response Worked Solutions</div>`;
+          data.crQuestions.forEach((q, idx) => {
+            const num = mcTotal + idx + 1;
+            html += `
+              <div class="sol-item">
+                <div class="sol-item-head">
+                  <span>Question ${num} — ${q.topic.label}</span>
+                  <span class="sol-correct-pill">Final: ${formatCrSummaryAnswer(q)}</span>
+                </div>
+                <div class="sol-prompt-recap">${q.prompt}</div>
+                ${q.solutionHtml || ""}
+              </div>
+            `;
+          });
+        }
+      }
+
+      sheet.innerHTML = html;
+    }
+
+    function updateWorkspaceStyle() {
+      const mode = document.getElementById("workspace-select").value;
+      document.querySelectorAll(".workspace-box").forEach(el => {
+        el.classList.toggle("lined", mode === "lined");
+      });
+    }
+
+    function toggleKeyVisibility() {
+      renderPracticeTest();
+    }
+
+    function populateSelectors() {
+      const courses = [...new Set(window.PHYSICS_BUNDLES.map(b => b.courseCode))];
+      const cSel = document.getElementById("course-select");
+      cSel.innerHTML = courses.map(c => {
+        const b = window.PHYSICS_BUNDLES.find(x => x.courseCode === c);
+        return `<option value="${c}" ${c === state.courseCode ? "selected" : ""}>${b ? b.course : "Physics " + c}</option>`;
+      }).join("");
+
+      populateTestSelect();
+    }
+
+    function populateTestSelect() {
+      const tests = getAvailableTests(state.courseCode);
+      const tSel = document.getElementById("test-select");
+
+      if (tests.length === 0) {
+        tSel.innerHTML = `<option value="">No tests loaded</option>`;
+        return;
+      }
+
+      let opts = tests.map(t =>
+        `<option value="${t.code}" ${state.testCode === t.code ? "selected" : ""}>${t.label}</option>`
+      ).join("");
+      if (tests.length > 1) {
+        opts += `<option value="ALL" ${state.testCode === "ALL" ? "selected" : ""}>All Tests (Exam Review)</option>`;
+      }
+      tSel.innerHTML = opts;
+
+      if (!tests.some(t => t.code === state.testCode) && state.testCode !== "ALL") {
+        state.testCode = tests[tests.length - 1].code;
+        tSel.value = state.testCode;
+      }
+
+      updateReviewLink();
+    }
+
+    function updateReviewLink() {
+      const link = document.getElementById("back-review-link");
+      link.href = `review.html?course=${encodeURIComponent(state.courseCode)}&test=${encodeURIComponent(state.testCode)}`;
+    }
+
+    function onCourseChange(newCourse) {
+      state.courseCode = newCourse;
+      const tests = getAvailableTests(newCourse);
+      state.testCode = tests.length > 0 ? tests[tests.length - 1].code : "ALL";
+      populateTestSelect();
+      generateTest();
+    }
+
+    function onTestChange(newTest) {
+      state.testCode = newTest;
+      updateReviewLink();
+      generateTest();
+    }
+
+    function generateTest() {
+      state.testData = buildPracticeTest();
+      renderPracticeTest();
+    }
+
+    function initApp() {
+      const params = new URLSearchParams(window.location.search);
+      const urlCourse = params.get("course");
+      const urlTest = params.get("test");
+
+      const courses = [...new Set(window.PHYSICS_BUNDLES.map(b => b.courseCode))];
+      if (urlCourse && courses.includes(urlCourse)) {
+        state.courseCode = urlCourse;
+      } else if (courses.includes("3204")) {
+        state.courseCode = "3204";
+      } else if (courses.length > 0) {
+        state.courseCode = courses[0];
+      }
+
+      const tests = getAvailableTests(state.courseCode);
+      if (urlTest) {
+        const norm = urlTest.trim().toLowerCase();
+        state.testCode = norm === "all" ? "ALL" : (norm.startsWith("test") ? norm : `test${norm}`);
+      } else if (tests.length > 0) {
+        state.testCode = tests[tests.length - 1].code;
+      }
+
+      populateSelectors();
+      generateTest();
+    }
+  </script>
+
+  <!-- Dev Cache-Buster: matches index.html & review.html -->
+  <script>
+    (function () {
+      const bust = Date.now();
+      const bundleFiles = [
+        "bundles/test-map.js",
+        "bundles/2204-ps03-net-force.js",
+        "bundles/2204-ps04-friction.js",
+        "bundles/2204-ps04-oblique-forces.js",
+        "bundles/2204-ps04-elevators.js",
+        "bundles/2204-ps05-dynamics-conceptual.js",
+        "bundles/2204-ps06-atwood.js",
+        "bundles/2204-ps07-momentum.js",
+        "bundles/2204-ps07-collisions.js",
+        "bundles/3204-ps02-2d-collisions.js",
+        "bundles/3204-ps07-incline-systems.js",
+        "bundles/3204-ps07-inclines-equilibrium-conceptual.js",
+        "bundles/3204-ps08-simple-torque.js",
+        "bundles/3204-ps08-torque-statics.js"
+      ];
+
+      const loads = bundleFiles.map((src) => new Promise((resolve) => {
+        const s = document.createElement("script");
+        s.src = `${src}?v=${bust}`;
+        s.async = false;
+        s.onload = resolve;
+        s.onerror = () => {
+          console.warn("Failed to load bundle:", src);
+          resolve();
+        };
+        document.body.appendChild(s);
+      }));
+
+      Promise.all(loads).then(() => {
+        if (document.readyState === "loading") {
+          document.addEventListener("DOMContentLoaded", initApp);
+        } else {
+          initApp();
+        }
+      });
+    })();
+  </script>
+</body>
+</html>
