@@ -75,6 +75,14 @@ window.PHYSICS_TEST_MAP = {
   },
 
   // Test 4 (PS 07 & PS 08)
+
+   "3204-ps07-inclines-equilibrium-conceptual": {
+    testCode: "test4",
+    testLabel: "Test 4 (PS 07 & PS 08)",
+    practiceSet: "PS 07: Inclines & Equilibrium Conceptual",
+    isMC: true
+  },
+  
   "3204-ps07-incline-systems": {
     testCode: "test4",
     testLabel: "Test 4 (PS 07 & PS 08)",
