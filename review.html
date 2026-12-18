@@ -737,7 +737,6 @@
           <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Courses</a>
           <span class="app-title">Physics Practice Review</span>
           <span id="course-display"></span>
-
           <a href="sample-test.html" id="practice-test-link" class="btn-ghost" style="text-decoration:none;">📄 Practice Test</a>
         </div>
 
@@ -996,6 +995,13 @@
       renderTopicsRow();
     }
 
+    function updatePracticeTestLink() {
+      const link = document.getElementById("practice-test-link");
+      if (link) {
+        link.href = `sample-test.html?course=${encodeURIComponent(appState.courseCode)}&test=${encodeURIComponent(appState.selectedTestCode)}`;
+      }
+    }
+
     function initApp() {
       loadProgress();
       const params = new URLSearchParams(window.location.search);
@@ -1101,6 +1107,7 @@
       const tests = getAvailableTests();
       if (tests.length === 0) {
         row.innerHTML = `<span class="filter-label">Test:</span> <span style="font-size:12.5px; color:#64748b;">None loaded</span>`;
+        updatePracticeTestLink();
         return;
       }
 
@@ -1133,13 +1140,9 @@
       }
 
       row.innerHTML = html;
+      updatePracticeTestLink();
     }
-function updatePracticeTestLink() {
-      const link = document.getElementById("practice-test-link");
-      if (link) {
-        link.href = `sample-test.html?course=${encodeURIComponent(appState.courseCode)}&test=${encodeURIComponent(appState.selectedTestCode)}`;
-      }
-    }
+
     function toggleBundle(bundleId) {
       if (appState.activeBundleIds.has(bundleId)) {
         if (appState.activeBundleIds.size <= 1) {
@@ -1206,9 +1209,6 @@ function updatePracticeTestLink() {
           });
         });
         row.innerHTML = html;
-        row.innerHTML = html;
-      updatePracticeTestLink();
-    }
       } else {
         let optGroups = `<option value="ALL" ${appState.selectedTopicKey === "ALL" ? "selected" : ""}>🎲 Mixed Review (All Selected Sets)</option>`;
         activeBundles.forEach(b => {
@@ -1621,7 +1621,7 @@ function updatePracticeTestLink() {
   <script>
     (function () {
       const bust = Date.now(); // Change to "1.0" when finished building
-const bundleFiles = [
+      const bundleFiles = [
         "bundles/test-map.js",
         "bundles/2204-ps03-net-force.js",
         "bundles/2204-ps04-friction.js",
@@ -1633,9 +1633,9 @@ const bundleFiles = [
         "bundles/2204-ps07-collisions.js",
         "bundles/3204-ps02-2d-collisions.js",
         "bundles/3204-ps07-incline-systems.js",
+        "bundles/3204-ps07-inclines-equilibrium-conceptual.js",
         "bundles/3204-ps08-simple-torque.js",
         "bundles/3204-ps08-torque-statics.js"
-      "bundles/3204-ps07-inclines-equilibrium-conceptual.js",
       ];
 
       const loads = bundleFiles.map((src) => new Promise((resolve) => {
