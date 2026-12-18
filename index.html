@@ -30,7 +30,7 @@
       border: 1.5px solid #0f172a;
       border-radius: 10px;
       padding: 26px 26px 28px;
-      max-width: 520px;
+      max-width: 560px;
       width: 100%;
       box-shadow: 0 4px 14px rgba(0,0,0,0.06);
     }
@@ -112,9 +112,14 @@
       white-space: nowrap;
       transition: background 0.15s;
     }
-    button.go-btn:hover {
+    button.go-btn:hover:not(:disabled) {
       background: #0369a1;
       border-color: #0369a1;
+    }
+    button.go-btn:disabled {
+      background: #94a3b8;
+      border-color: #94a3b8;
+      cursor: not-allowed;
     }
 
     button.pdf-btn {
@@ -138,19 +143,12 @@
       opacity: 0.5;
       cursor: not-allowed;
     }
-    button.go-btn:disabled {
-      background: #94a3b8;
-      border-color: #94a3b8;
-      cursor: not-allowed;
-    }
 
-    @media (max-width: 460px) {
+    @media (max-width: 520px) {
       .picker-row {
         flex-direction: column;
       }
     }
-
-    
   </style>
 </head>
 <body>
@@ -166,7 +164,6 @@
       <form action="review.html" method="get" class="picker-row">
         <input type="hidden" name="course" value="2204">
         <select class="test-select" name="test" id="sel-2204"></select>
-      
         <button type="submit" class="go-btn" id="btn-2204">Start →</button>
         <button type="submit" formaction="sample-test.html" class="pdf-btn" id="pdf-2204">📄 Practice Test</button>
       </form>
@@ -225,7 +222,12 @@
     }
 
     function populateCourseDropdown(courseCode) {
-    const pdfBtn = document.getElementById(`pdf-${courseCode}`);
+      const bundles = window.PHYSICS_BUNDLES.filter(b => b.courseCode === courseCode);
+      const sel = document.getElementById(`sel-${courseCode}`);
+      const btn = document.getElementById(`btn-${courseCode}`);
+      const pdfBtn = document.getElementById(`pdf-${courseCode}`);
+      const tag = document.getElementById(`tag-${courseCode}`);
+
       if (bundles.length === 0) {
         sel.innerHTML = `<option value="">No tests loaded yet</option>`;
         sel.disabled = true;
@@ -262,7 +264,7 @@
     // Dev Cache-Buster: loads test-map + all bundles fresh on every refresh
     (function () {
       const bust = Date.now(); // Change to "1.0" when finished building
-  const bundleFiles = [
+      const bundleFiles = [
         "bundles/test-map.js",
         "bundles/2204-ps03-net-force.js",
         "bundles/2204-ps04-friction.js",
@@ -274,12 +276,9 @@
         "bundles/2204-ps07-collisions.js",
         "bundles/3204-ps02-2d-collisions.js",
         "bundles/3204-ps07-incline-systems.js",
+        "bundles/3204-ps07-inclines-equilibrium-conceptual.js",
         "bundles/3204-ps08-simple-torque.js",
         "bundles/3204-ps08-torque-statics.js"
-
-        "bundles/3204-ps07-inclines-equilibrium-conceptual.js",
-      
-    
       ];
 
       const loads = bundleFiles.map((src) => new Promise((resolve) => {
