@@ -116,6 +116,28 @@
       background: #0369a1;
       border-color: #0369a1;
     }
+
+    button.pdf-btn {
+      flex: 0 0 auto;
+      padding: 10px 12px;
+      font-size: 13.5px;
+      font-weight: 700;
+      border: 1.5px solid #0f172a;
+      border-radius: 6px;
+      background: #fff;
+      color: #0f172a;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s;
+    }
+    button.pdf-btn:hover:not(:disabled) {
+      background: #0f172a;
+      color: #fff;
+    }
+    button.pdf-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
     button.go-btn:disabled {
       background: #94a3b8;
       border-color: #94a3b8;
@@ -127,6 +149,8 @@
         flex-direction: column;
       }
     }
+
+    
   </style>
 </head>
 <body>
@@ -142,7 +166,9 @@
       <form action="review.html" method="get" class="picker-row">
         <input type="hidden" name="course" value="2204">
         <select class="test-select" name="test" id="sel-2204"></select>
+      
         <button type="submit" class="go-btn" id="btn-2204">Start →</button>
+        <button type="submit" formaction="sample-test.html" class="pdf-btn" id="pdf-2204">📄 Practice Test</button>
       </form>
     </div>
 
@@ -155,6 +181,7 @@
         <input type="hidden" name="course" value="3204">
         <select class="test-select" name="test" id="sel-3204"></select>
         <button type="submit" class="go-btn" id="btn-3204">Start →</button>
+        <button type="submit" formaction="sample-test.html" class="pdf-btn" id="pdf-3204">📄 Practice Test</button>
       </form>
     </div>
   </div>
@@ -198,15 +225,12 @@
     }
 
     function populateCourseDropdown(courseCode) {
-      const bundles = window.PHYSICS_BUNDLES.filter(b => b.courseCode === courseCode);
-      const sel = document.getElementById(`sel-${courseCode}`);
-      const btn = document.getElementById(`btn-${courseCode}`);
-      const tag = document.getElementById(`tag-${courseCode}`);
-
+    const pdfBtn = document.getElementById(`pdf-${courseCode}`);
       if (bundles.length === 0) {
         sel.innerHTML = `<option value="">No tests loaded yet</option>`;
         sel.disabled = true;
         btn.disabled = true;
+        if (pdfBtn) pdfBtn.disabled = true;
         tag.textContent = "Coming soon";
         return;
       }
