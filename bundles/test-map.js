@@ -84,5 +84,9 @@ window.PHYSICS_TEST_MAP = {
     testLabel: "Test 4 (PS 07 & PS 08)",
     practiceSet: "PS 08: Torque & Rotational Equilibrium"
   },
-
+"3204-ps08-torque-statics": {
+    testCode: "test4",
+    testLabel: "Test 4 (PS 07 & PS 08)",
+    practiceSet: "PS 08: Static Equilibrium"
+  },
 };
