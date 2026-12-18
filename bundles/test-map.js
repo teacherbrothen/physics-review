@@ -24,6 +24,13 @@ window.PHYSICS_TEST_MAP = {
     testLabel: "Test 2 (PS 03 & PS 04)",
     practiceSet: "PS 04: Elevator Problems"
   },
+
+  "2204-ps04-dynamics-conceptual": {
+    testCode: "test2",
+    testLabel: "Test 2 (PS 03 & PS 04)",
+    practiceSet: "PS 04: Dynamics Conceptual",
+    isMC: true
+  },
   "2204-ps05-dynamics-conceptual": {
     testCode: "test2",
     testLabel: "Test 2 (PS 03 & PS 04)",
