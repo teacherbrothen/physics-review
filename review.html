@@ -737,6 +737,8 @@
           <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Courses</a>
           <span class="app-title">Physics Practice Review</span>
           <span id="course-display"></span>
+
+          <a href="sample-test.html" id="practice-test-link" class="btn-ghost" style="text-decoration:none;">📄 Practice Test</a>
         </div>
 
         <div class="stats-bar">
@@ -1132,7 +1134,12 @@
 
       row.innerHTML = html;
     }
-
+function updatePracticeTestLink() {
+      const link = document.getElementById("practice-test-link");
+      if (link) {
+        link.href = `sample-test.html?course=${encodeURIComponent(appState.courseCode)}&test=${encodeURIComponent(appState.selectedTestCode)}`;
+      }
+    }
     function toggleBundle(bundleId) {
       if (appState.activeBundleIds.has(bundleId)) {
         if (appState.activeBundleIds.size <= 1) {
@@ -1199,6 +1206,9 @@
           });
         });
         row.innerHTML = html;
+        row.innerHTML = html;
+      updatePracticeTestLink();
+    }
       } else {
         let optGroups = `<option value="ALL" ${appState.selectedTopicKey === "ALL" ? "selected" : ""}>🎲 Mixed Review (All Selected Sets)</option>`;
         activeBundles.forEach(b => {
