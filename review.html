@@ -737,7 +737,6 @@
           <a href="index.html" class="btn-ghost" style="text-decoration:none;">← Courses</a>
           <span class="app-title">Physics Practice Review</span>
           <span id="course-display"></span>
-          <a href="sample-test.html" id="practice-test-link" class="btn-ghost" style="text-decoration:none;">📄 Practice Test</a>
         </div>
 
         <div class="stats-bar">
@@ -995,13 +994,6 @@
       renderTopicsRow();
     }
 
-    function updatePracticeTestLink() {
-      const link = document.getElementById("practice-test-link");
-      if (link) {
-        link.href = `sample-test.html?course=${encodeURIComponent(appState.courseCode)}&test=${encodeURIComponent(appState.selectedTestCode)}`;
-      }
-    }
-
     function initApp() {
       loadProgress();
       const params = new URLSearchParams(window.location.search);
@@ -1107,7 +1099,6 @@
       const tests = getAvailableTests();
       if (tests.length === 0) {
         row.innerHTML = `<span class="filter-label">Test:</span> <span style="font-size:12.5px; color:#64748b;">None loaded</span>`;
-        updatePracticeTestLink();
         return;
       }
 
@@ -1140,7 +1131,6 @@
       }
 
       row.innerHTML = html;
-      updatePracticeTestLink();
     }
 
     function toggleBundle(bundleId) {
