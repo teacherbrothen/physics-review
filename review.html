@@ -1611,7 +1611,7 @@
   <script>
     (function () {
       const bust = Date.now(); // Change to "1.0" when finished building
-    const bundleFiles = [
+const bundleFiles = [
         "bundles/test-map.js",
         "bundles/2204-ps03-net-force.js",
         "bundles/2204-ps04-friction.js",
@@ -1623,7 +1623,8 @@
         "bundles/2204-ps07-collisions.js",
         "bundles/3204-ps02-2d-collisions.js",
         "bundles/3204-ps07-incline-systems.js",
-        "bundles/3204-ps08-simple-torque.js"
+        "bundles/3204-ps08-simple-torque.js",
+        "bundles/3204-ps08-torque-statics.js"
       ];
 
       const loads = bundleFiles.map((src) => new Promise((resolve) => {
