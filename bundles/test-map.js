@@ -79,4 +79,10 @@ window.PHYSICS_TEST_MAP = {
     testLabel: "Test 4 (PS 07 & PS 08)",
     practiceSet: "PS 07: Incline Systems"
   }
+"3204-ps08-simple-torque": {
+    testCode: "test4",
+    testLabel: "Test 4 (PS 07 & PS 08)",
+    practiceSet: "PS 08: Torque & Rotational Equilibrium"
+  },
+
 };
